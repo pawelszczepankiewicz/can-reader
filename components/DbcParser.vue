@@ -1,3 +1,26 @@
+<template>
+  <div>
+    <h1>DBC Parser and CAN Decoder</h1>
+
+    <div>
+      <label for="rawData"
+        >Enter raw CAN data (e.g., "0x130 00 7F FF 01"):</label
+      >
+      <input
+        id="rawData"
+        v-model="rawCANData"
+        placeholder="Enter raw CAN data"
+      />
+      <button @click="handleDecode">Decode</button>
+    </div>
+
+    <div>
+      <h2>Decoded Data:</h2>
+      <pre>{{ JSON.stringify(decodedData, null, 2) }}</pre>
+    </div>
+  </div>
+</template>
+
 <script setup>
 import { ref, reactive, onMounted } from 'vue';
 
@@ -90,17 +113,52 @@ const decodeCANData = (rawData) => {
 const extractBits = (payload, startBit, length) => {
   const startByte = Math.floor(startBit / 8);
   const startBitIndex = startBit % 8;
+
+  console.log(
+    `Starting extraction from bit ${startBit} (byte ${startByte}, bit index ${startBitIndex})`
+  );
+  console.log(
+    `Full payload:`,
+    payload.map((b) => b.toString(2).padStart(8, '0'))
+  );
+
+  // Get relevant bytes
+  const firstByte = payload[startByte];
+  const nextByte = payload[startByte + 1];
+
+  console.log(
+    `First byte: ${firstByte} (${firstByte.toString(2).padStart(8, '0')})`
+  );
+  console.log(
+    `Next byte: ${nextByte} (${nextByte.toString(2).padStart(8, '0')})`
+  );
+
+  // Combine bytes into 16 bits
+  const combined = (firstByte << 8) | nextByte;
+  console.log(`Combined: ${combined.toString(2).padStart(16, '0')}`);
+
+  // Calculate remaining bits in first byte
+  const remainingBits = 8 - startBitIndex;
+  console.log(`Remaining bits in first byte: ${remainingBits}`);
+
+  // Calculate how many bits we need from second byte
+  const bitsFromSecond = length > remainingBits ? length - remainingBits : 0;
+  console.log(`Bits needed from second byte: ${bitsFromSecond}`);
+
+  // Shift right to position bits
+  const shifted = combined >> (8 - startBitIndex - bitsFromSecond);
+  console.log(`After shift: ${shifted.toString(2).padStart(16, '0')}`);
+
+  // Mask to get only desired bits
   const mask = (1 << length) - 1;
+  const result = shifted & mask;
 
-  let value = (payload[startByte] >> startBitIndex) & mask;
+  console.log(`Mask: ${mask.toString(2).padStart(16, '0')}`);
+  console.log(
+    `Final result: ${result} (${result.toString(2).padStart(8, '0')})`
+  );
 
-  const remainingBits = length - (8 - startBitIndex);
-  if (remainingBits > 0 && startByte + 1 < payload.length) {
-    const nextBits = payload[startByte + 1] & ((1 << remainingBits) - 1);
-    value |= nextBits << (8 - startBitIndex);
-  }
-
-  return value;
+  return result;
 };
 
 // Example decoding
@@ -109,29 +167,6 @@ const handleDecode = () => {
   decodedData.push(result);
 };
 </script>
-
-<template>
-  <div>
-    <h1>DBC Parser and CAN Decoder</h1>
-
-    <div>
-      <label for="rawData"
-        >Enter raw CAN data (e.g., "0x130 00 7F FF 01"):</label
-      >
-      <input
-        id="rawData"
-        v-model="rawCANData"
-        placeholder="Enter raw CAN data"
-      />
-      <button @click="handleDecode">Decode</button>
-    </div>
-
-    <div>
-      <h2>Decoded Data:</h2>
-      <pre>{{ JSON.stringify(decodedData, null, 2) }}</pre>
-    </div>
-  </div>
-</template>
 
 <style scoped>
 h1 {
