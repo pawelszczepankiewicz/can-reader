@@ -1,7 +1,7 @@
 <template>
   <div class="serial-decoder">
     <h1>CAN Bus Decoder</h1>
-
+    <p v-for="(port, index) in ports">{{ index + 1 }}. {{ port.connected }}</p>
     <!-- Connect/Disconnect Button -->
     <button @click="toggleConnection" :disabled="isConnected === null">
       {{ isConnected ? 'Disconnect from Arduino' : 'Connect to Arduino' }}
@@ -19,8 +19,9 @@
 import { ref, onMounted } from 'vue';
 
 // Reactive state variables
-const isConnected = ref(null); // null: not connected, true: connected, false: disconnected
+const isConnected = ref(false); // null: not connected, true: connected, false: disconnected
 const output = ref([]);
+const ports = ref([]);
 let port = null;
 let reader = null;
 
@@ -37,6 +38,8 @@ const toggleConnection = async () => {
 
 // Function to connect to Arduino
 const connectToArduino = async () => {
+  console.log(ports);
+
   try {
     // Request a port from the user
     port = await navigator.serial.requestPort();
@@ -65,6 +68,8 @@ const readData = () => {};
 
 // Function to disconnect from Arduino
 const disconnectFromArduino = async () => {
+  console.log(ports);
+
   try {
     // Ensure that the reader lock is released before closing the port
     if (reader) {
@@ -89,12 +94,12 @@ const disconnectFromArduino = async () => {
 // Check if port is already open when component is mounted
 onMounted(async () => {
   try {
-    const ports = await navigator.serial.getPorts();
-    if (ports.length > 0) {
-      port = ports[0]; // Assuming you want to connect to the first available port
-      isConnected.value = true;
-      output.value.push('Already connected to Arduino.');
-    }
+    ports.value = await navigator.serial.getPorts();
+    // if (ports.length > 0) {
+    //   port = ports[0]; // Assuming you want to connect to the first available port
+    //   isConnected.value = true;
+    //   output.value.push('Already connected to Arduino.');
+    // }
   } catch (err) {
     console.error('Error checking port connection:', err);
     output.value.push(`Error: ${err.message}`);

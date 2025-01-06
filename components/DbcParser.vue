@@ -111,54 +111,39 @@ const decodeCANData = (rawData) => {
 
 // Extract bits from payload
 const extractBits = (payload, startBit, length) => {
-  const startByte = Math.floor(startBit / 8);
-  const startBitIndex = startBit % 8;
+  const startByte = Math.floor(startBit / 8); // Identify the starting byte
+  const startBitIndex = startBit % 8; // Identify the bit index within the byte
 
-  console.log(
-    `Starting extraction from bit ${startBit} (byte ${startByte}, bit index ${startBitIndex})`
-  );
-  console.log(
-    `Full payload:`,
-    payload.map((b) => b.toString(2).padStart(8, '0'))
-  );
+  let bitValue = 0;
+  let remainingLength = length;
+  let byteIndex = startByte;
 
-  // Get relevant bytes
-  const firstByte = payload[startByte];
-  const nextByte = payload[startByte + 1];
+  // Loop through the bytes until we extract all the required bits
+  while (remainingLength > 0) {
+    const byte = payload[byteIndex];
+    let byteBits;
 
-  console.log(
-    `First byte: ${firstByte} (${firstByte.toString(2).padStart(8, '0')})`
-  );
-  console.log(
-    `Next byte: ${nextByte} (${nextByte.toString(2).padStart(8, '0')})`
-  );
+    // If this is the first byte, we need to start from the specific bit index
+    if (byteIndex === startByte) {
+      byteBits = byte >> startBitIndex; // Shift bits to the right to align to startBit
+    } else {
+      byteBits = byte; // All bits of the subsequent bytes are valid
+    }
 
-  // Combine bytes into 16 bits
-  const combined = (firstByte << 8) | nextByte;
-  console.log(`Combined: ${combined.toString(2).padStart(16, '0')}`);
+    // Determine how many bits to extract from this byte (max 8 bits per byte)
+    const bitsToTake = Math.min(remainingLength, 8);
+    const mask = (1 << bitsToTake) - 1; // Create a mask for the required bits
+    const extracted = byteBits & mask; // Mask the byte to get the bits
 
-  // Calculate remaining bits in first byte
-  const remainingBits = 8 - startBitIndex;
-  console.log(`Remaining bits in first byte: ${remainingBits}`);
+    // Shift the extracted bits into place
+    bitValue = (bitValue << bitsToTake) | extracted;
 
-  // Calculate how many bits we need from second byte
-  const bitsFromSecond = length > remainingBits ? length - remainingBits : 0;
-  console.log(`Bits needed from second byte: ${bitsFromSecond}`);
+    remainingLength -= bitsToTake; // Decrease remaining bit length
+    byteIndex++; // Move to the next byte
+  }
 
-  // Shift right to position bits
-  const shifted = combined >> (8 - startBitIndex - bitsFromSecond);
-  console.log(`After shift: ${shifted.toString(2).padStart(16, '0')}`);
-
-  // Mask to get only desired bits
-  const mask = (1 << length) - 1;
-  const result = shifted & mask;
-
-  console.log(`Mask: ${mask.toString(2).padStart(16, '0')}`);
-  console.log(
-    `Final result: ${result} (${result.toString(2).padStart(8, '0')})`
-  );
-
-  return result;
+  console.log(`Extracted bits: ${bitValue.toString(2).padStart(length, '0')}`);
+  return bitValue;
 };
 
 // Example decoding
