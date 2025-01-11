@@ -12,15 +12,20 @@
       <h2>Output:</h2>
       <pre>{{ output.join('\n') }}</pre>
     </div>
+    <div class="output-current">
+      <h2>Current Output:</h2>
+    </div>
+
+    <!-- Pass currentOutput as rawData to CanDataTable -->
+    <CanDataTable :rawData="currentOutput" />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-
 // Reactive state variables
-const isConnected = ref(false); // null: not connected, true: connected, false: disconnected
+const isConnected = ref(false);
 const output = ref([]);
+const currentOutput = ref([]); // Ensure this is an array to hold multiple data items
 const ports = ref([]);
 let port = null;
 let reader = null;
@@ -28,35 +33,32 @@ let reader = null;
 // Function to connect or disconnect from Arduino
 const toggleConnection = async () => {
   if (isConnected.value) {
-    // If connected, disconnect
     await disconnectFromArduino();
   } else {
-    // If not connected, connect
     await connectToArduino();
   }
 };
 
-// Function to connect to Arduino
 const connectToArduino = async () => {
-  console.log(ports);
-
   try {
-    // Request a port from the user
     port = await navigator.serial.requestPort();
-    await port.open({ baudRate: 9600 });
-
+    await port.open({ baudRate: 250000 });
     isConnected.value = true;
     output.value.push('Connected to Arduino. Waiting for data...');
 
-    // Start reading data
     reader = port.readable.getReader();
-
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
 
-      const rawData = new TextDecoder().decode(value).trim();
-      output.value.push(rawData);
+      const rawData = new TextDecoder('utf-8').decode(value).trim();
+
+      currentOutput.value.push(rawData);
+
+      // // Keep array size to 100 items
+      // if (currentOutput.value.length > 100) {
+      //   currentOutput.value.shift(); // Remove the oldest item if array exceeds size
+      // }
     }
   } catch (err) {
     console.error('Error connecting to Arduino:', err);
@@ -64,23 +66,16 @@ const connectToArduino = async () => {
   }
 };
 
-const readData = () => {};
-
-// Function to disconnect from Arduino
 const disconnectFromArduino = async () => {
-  console.log(ports);
-
   try {
-    // Ensure that the reader lock is released before closing the port
     if (reader) {
-      reader.releaseLock(); // Release the lock on the reader
-      reader = null; // Set reader to null to avoid using it again
+      reader.releaseLock();
+      reader = null;
     }
 
-    // Check if the port is open before attempting to close it
     if (port && port.readable) {
-      await port.close(); // Close the port only if it's open
-      port = null; // Set port to null after closing
+      await port.close();
+      port = null;
     }
 
     isConnected.value = false;
@@ -91,15 +86,9 @@ const disconnectFromArduino = async () => {
   }
 };
 
-// Check if port is already open when component is mounted
 onMounted(async () => {
   try {
     ports.value = await navigator.serial.getPorts();
-    // if (ports.length > 0) {
-    //   port = ports[0]; // Assuming you want to connect to the first available port
-    //   isConnected.value = true;
-    //   output.value.push('Already connected to Arduino.');
-    // }
   } catch (err) {
     console.error('Error checking port connection:', err);
     output.value.push(`Error: ${err.message}`);
