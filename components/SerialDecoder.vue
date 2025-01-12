@@ -1,22 +1,35 @@
 <template>
   <div class="serial-decoder">
     <h1>CAN Bus Decoder</h1>
-    <p v-for="(port, index) in ports">{{ index + 1 }}. {{ port.connected }}</p>
-    <!-- Connect/Disconnect Button -->
+
     <button @click="toggleConnection" :disabled="isConnected === null">
-      {{ isConnected ? 'Disconnect from Arduino' : 'Connect to Arduino' }}
+      <Icon name="hugeicons:connect" size="1.5em" />{{
+        isConnected ? 'Disconnect from Serial Port' : 'Connect to Serial Port'
+      }}
     </button>
 
-    <!-- Output Logs -->
+    <h3>
+      Number of ports recognized by browser:
+      <span class="color-primary">{{ ports.length }}</span>
+    </h3>
+    <p v-for="(port, index) in ports">
+      {{ index + 1 }}. PORT connection status:.
+      <span
+        class="port-status"
+        :class="{
+          'color-danger': !port.connected,
+          'color-primary': port.connected,
+        }"
+        >{{ port.connected.toString() }}</span
+      >
+    </p>
+
     <div class="output">
-      <h2>Output:</h2>
-      <pre>{{ output.join('\n') }}</pre>
-    </div>
-    <div class="output-current">
-      <h2>Current Output:</h2>
+      <p class="output-label">Output:</p>
+      <pre v-if="output.length > 0">{{ output.join('\n') }}</pre>
+      <p class="output-no-data" v-else>No data available.</p>
     </div>
 
-    <!-- Pass currentOutput as rawData to CanDataTable -->
     <CanDataTable :rawData="currentOutput" />
   </div>
 </template>
@@ -29,6 +42,8 @@ const currentOutput = ref([]); // Ensure this is an array to hold multiple data 
 const ports = ref([]);
 let port = null;
 let reader = null;
+
+console.log(ports);
 
 // Function to connect or disconnect from Arduino
 const toggleConnection = async () => {
@@ -55,10 +70,10 @@ const connectToArduino = async () => {
 
       currentOutput.value.push(rawData);
 
-      // // Keep array size to 100 items
-      // if (currentOutput.value.length > 100) {
-      //   currentOutput.value.shift(); // Remove the oldest item if array exceeds size
-      // }
+      // Keep array size to 100 items
+      if (currentOutput.value.length > 100) {
+        currentOutput.value.shift(); // Remove the oldest item if array exceeds size
+      }
     }
   } catch (err) {
     console.error('Error connecting to Arduino:', err);
@@ -96,34 +111,27 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped>
-.serial-decoder {
-  font-family: Arial, sans-serif;
-  padding: 20px;
-}
-
-button {
-  background-color: #007bff;
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  cursor: pointer;
-  font-size: 16px;
-  margin-bottom: 20px;
-  border-radius: 5px;
-}
-
-button:disabled {
-  background-color: gray;
-  cursor: not-allowed;
-}
-
+<style lang="scss" scoped>
 .output {
-  background: #f8f9fa;
-  border: 1px solid #ccc;
+  background: var(--bg-color-medium);
+  border: 1px solid var(--bg-color-light);
   padding: 15px;
-  border-radius: 5px;
-  max-height: 300px;
-  overflow-y: auto;
+  border-radius: 10px;
+
+  &-label {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  &-no-data {
+    margin-bottom: 0;
+    font-style: italic;
+  }
+}
+
+.port-status {
+  text-transform: uppercase;
+  font-weight: 600;
 }
 </style>

@@ -1,0 +1,90 @@
+:root {
+  --color-primary: #00dc82;
+  --color-primary-dark: #04ab6b;
+  --text-color: #ffffff;
+  --text-color-disabled: #8c9aaf;
+  --text-color-dark: #0f1528;
+  --bg-color: #0f1528;
+  --bg-color-medium: #0f172a;
+  --bg-color-light: #1e293b;
+  --color-danger: #f43f5e;
+}
+
+body {
+  font-family: Rajdhani, Lato, Arial, Helvetica, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  margin: 0;
+  padding: 20px;
+}
+
+h1 {
+  font-size: 30px;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--color-primary);
+  color: var(--text-color-dark);
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+  padding: 10px 12px;
+  font-weight: 600;
+
+  span {
+    margin-right: 5px;
+  }
+}
+
+button:hover {
+  background-color: var(--color-primary-dark);
+}
+
+button:disabled {
+  background-color: var(--text-color-disabled);
+}
+
+input,
+textarea {
+  border-style: solid;
+  border-width: 1px;
+  background-color: var(--bg-color-medium);
+  color: var(--text-color);
+  border: 1px solid var(--bg-color-light);
+  border-radius: 5px;
+  padding: 10px 20px;
+
+  &:focus {
+    outline: 2px solid var(--color-primary);
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table th,
+table td {
+  border: 1px solid var(--bg-color-light);
+  padding: 8px;
+  text-align: center;
+}
+
+table th {
+  background-color: var(--bg-color-medium);
+}
+
+table td:hover {
+  background-color: var(--bg-color-light);
+}
+
+.color-primary {
+  color: var(--color-primary);
+}
+
+.color-danger {
+  color: var(--color-danger);
+}

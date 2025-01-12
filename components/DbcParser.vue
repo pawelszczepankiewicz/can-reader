@@ -154,32 +154,9 @@ const handleDecode = () => {
 </script>
 
 <style scoped>
-h1 {
-  font-family: Arial, sans-serif;
-}
-
-input {
-  margin: 10px 0;
-  padding: 5px;
-  font-size: 14px;
-}
-
-button {
-  padding: 5px 10px;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  cursor: pointer;
-}
-
-button:hover {
-  background-color: #0056b3;
-}
-
 pre {
-  background: #f8f9fa;
   padding: 10px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--bg-color-light);
   border-radius: 5px;
 }
 

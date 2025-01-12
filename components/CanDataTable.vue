@@ -2,29 +2,33 @@
   <div class="can-decoder">
     <h1>CAN Bus Data Table</h1>
     <p v-for="data in badData">Bad: {{ data }}</p>
-    <table class="can-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>RTR</th>
-          <th>IDE</th>
-          <th>Data</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(data, id) in decodedData" :key="id">
-          <td>{{ id }}</td>
-          <td>{{ data.rtr }}</td>
-          <td>{{ data.ide }}</td>
-          <td>{{ data.dataArray.join(' ') }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-wrapper">
+      <table class="can-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>RTR</th>
+            <th>IDE</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(data, id) in decodedData" :key="id">
+            <td>{{ id }}</td>
+            <td>{{ data.rtr }}</td>
+            <td>{{ data.ide }}</td>
+            <td>{{ data.dataArray.join(' ') }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <p v-if="Object.keys(decodedData).length === 0">No data available</p>
   </div>
 </template>
 
 <script setup>
+import rawTestCanData from '~/data/sample-raw-can-data.js';
+
 const props = defineProps({
   rawData: {
     type: Array,
@@ -35,14 +39,17 @@ const props = defineProps({
 // Reactive state for decoded data
 const decodedData = ref({});
 const badData = ref([]);
+const testData = computed(() => rawTestCanData);
 
 const parseCANData = (data) => {
   try {
-    // Check if the data contains exactly 4 parts when split by a comma
+    // Split the input string by commas
     const parts = data.split(',');
-    if (parts.length !== 4) {
+
+    // Ensure there are at least 4 parts: ID, RTR, IDE, and at least one data byte
+    if (parts.length < 4) {
       console.error(
-        'Invalid CAN data format: expected 4 parts, got',
+        'Invalid CAN data format: expected at least 4 parts, got',
         parts.length,
         parts
       );
@@ -50,20 +57,20 @@ const parseCANData = (data) => {
       return null;
     }
 
-    // Destructure the parts into individual variables
-    const [id, rtr, ide, dataString] = parts;
+    // Destructure the first three parts and treat the rest as data bytes
+    const [id, rtr, ide, ...dataBytes] = parts;
 
-    // Validate that id, rtr, and ide are numbers or strings in the expected format
-    const idNumber = parseInt(id, 16); // Parse as hexadecimal if prefixed with 0x, or as decimal
+    // Validate the ID as a number in hexadecimal or decimal format
+    const idNumber = parseInt(id, 16);
     if (isNaN(idNumber)) {
-      console.error('Invalid ID format');
+      console.error('Invalid ID format:', id);
       badData.value.push(data);
       return null;
     }
 
-    // Validate the ID for both 11-bit and 29-bit formats
+    // Validate the ID range (11-bit or 29-bit format)
     if (idNumber < 0 || idNumber > 0x1fffffff) {
-      console.error('ID out of range for 29-bit format');
+      console.error('ID out of range for 29-bit format:', idNumber);
       badData.value.push(data);
       return null;
     }
@@ -82,28 +89,23 @@ const parseCANData = (data) => {
       return null;
     }
 
-    // Check if the dataString is a valid hexadecimal string (must be a sequence of even-length pairs)
-    if (!/^[0-9A-Fa-f]*$/.test(dataString) || dataString.length % 2 !== 0) {
-      console.error(
-        'Invalid data string format: must be a valid hexadecimal string of even length'
-      );
-      badData.value.push(data);
-      return null;
-    }
+    // Validate that all data bytes are valid hexadecimal values
+    const dataArray = dataBytes.map((byte) => {
+      const value = parseInt(byte, 16);
+      if (isNaN(value) || value < 0x00 || value > 0xff) {
+        console.error('Invalid data byte:', byte);
+        badData.value.push(data);
+        throw new Error('Invalid data byte format');
+      }
+      return value;
+    });
 
-    // Convert the data string into an array of bytes
-    const dataArray =
-      dataString.match(/.{2}/g)?.map((byte) => parseInt(byte, 16)) || [];
-
+    // Return the parsed CAN data
     const finalData = { id: idNumber, rtr, ide, dataArray };
-
-    if (!finalData) {
-      console.error('Invalid final CAN data:', finalData);
-    }
-
     return finalData;
   } catch (err) {
-    console.error('Error parsing CAN data:', err);
+    console.error('Error parsing CAN data:', err.message);
+    badData.value.push(data);
     return null;
   }
 };
@@ -114,49 +116,29 @@ const updateDecodedData = (parsedData) => {
   }
 };
 
-// Watch rawData and update decodedData on change
-watch(
-  () => props.rawData,
-  (newRawData) => {
-    if (!newRawData || newRawData.length === 0) {
-      console.log('No data received');
-      return;
-    }
+// watch(
+//   () => props.rawData,
+//   (newRawData) => {
+//     if (!newRawData || newRawData.length === 0) {
+//       console.log('No data received');
+//       return;
+//     }
+//     console.log('watch run');
 
-    // Process the new data but avoid modifying rawData
-    newRawData.forEach((data) => {
-      const parsedData = parseCANData(data);
-      updateDecodedData(parsedData);
-    });
-  },
-  { immediate: true, deep: true }
-);
+//     newRawData.forEach((data) => {
+//       const parsedData = parseCANData(data);
+//       updateDecodedData(parsedData);
+//     });
+//   },
+//   { immediate: true, deep: true }
+// );
 
-// Function to parse raw CAN data
-
-// Function to update decoded data
+onMounted(() => {
+  testData.value.forEach((data) => {
+    const parsedData = parseCANData(data);
+    updateDecodedData(parsedData);
+  });
+});
 </script>
 
-<style scoped>
-.can-decoder {
-  font-family: Arial, sans-serif;
-  padding: 20px;
-}
-
-.can-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 20px;
-}
-
-.can-table th,
-.can-table td {
-  border: 1px solid #ddd;
-  padding: 8px;
-  text-align: center;
-}
-
-.can-table th {
-  background-color: #f4f4f4;
-}
-</style>
+<style scoped></style>
