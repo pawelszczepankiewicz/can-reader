@@ -1,115 +1,119 @@
 <template>
   <div>
-    <h2>Compatybility table Browsers & OS</h2>
+    <h2>Compatibility Table: Browsers & OS</h2>
     <div>
       <table>
-        <tr>
-          <th></th>
-          <th>
-            <Icon name="hugeicons:chrome" size="1.5em" />
-            <div>Chrome</div>
-          </th>
-          <th>
-            <Icon name="teenyicons:edge-outline" size="1.5em" />
-            <div>Edge</div>
-          </th>
-          <th>
-            <Icon name="ri:firefox-line" size="1.5em" />
-            <div>Firefox</div>
-          </th>
-          <th>
-            <Icon name="teenyicons:opera-outline" size="1.5em" />
-            <div>Opera</div>
-          </th>
-          <th>
-            <Icon name="hugeicons:safari" size="1.5em" />
-            <div>Safari</div>
-          </th>
-        </tr>
-        <tr>
-          <td class="feature-cell">
-            <div class="feature-label">
-              <Icon name="ri:windows-line" size="1.5em" />
-              Windows
-            </div>
-          </td>
-          <td>
-            <div class="check">✓</div>
-            <div class="score-yes">89</div>
-          </td>
-          <td>
-            <div class="check">✓</div>
-            <div class="score-yes">89</div>
-          </td>
-          <td>
-            <div class="cross">✕</div>
-            <div class="score-no">No</div>
-          </td>
-          <td>
-            <div class="check">✓</div>
-            <div class="score-yes">75</div>
-          </td>
-          <td>
-            <div class="cross">✕</div>
-            <div class="score-no">No</div>
-          </td>
-        </tr>
-        <tr>
-          <td class="feature-cell">
-            <div class="feature-label">
-              <Icon name="wpf:macos" size="1.5em" />
-              MacOS
-            </div>
-          </td>
-          <td>
-            <div class="check">✓</div>
-            <div class="score-yes">89</div>
-          </td>
-          <td>
-            <div class="check">✓</div>
-            <div class="score-yes">89</div>
-          </td>
-          <td>
-            <div class="cross">✕</div>
-            <div class="score-no">No</div>
-          </td>
-          <td>
-            <div class="check">✓</div>
-            <div class="score-yes">75</div>
-          </td>
-          <td>
-            <div class="cross">✕</div>
-            <div class="score-no">No</div>
-          </td>
-        </tr>
-        <tr>
-          <td class="feature-cell">
-            <div class="feature-label">
-              <Icon name="uil:linux" size="1.5em" />
-              Linux
-            </div>
-          </td>
-          <td>
-            <div class="check">✓</div>
-            <div class="score-yes">89</div>
-          </td>
-          <td>
-            <div class="check">✓</div>
-            <div class="score-yes">89</div>
-          </td>
-          <td>
-            <div class="cross">✕</div>
-            <div class="score-no">No</div>
-          </td>
-          <td>
-            <div class="check">✓</div>
-            <div class="score-yes">75</div>
-          </td>
-          <td>
-            <div class="cross">✕</div>
-            <div class="score-no">No</div>
-          </td>
-        </tr>
+        <thead>
+          <tr>
+            <th></th>
+            <th>
+              <Icon name="hugeicons:chrome" size="1.5em" />
+              <div>Chrome</div>
+            </th>
+            <th>
+              <Icon name="teenyicons:edge-outline" size="1.5em" />
+              <div>Edge</div>
+            </th>
+            <th>
+              <Icon name="ri:firefox-line" size="1.5em" />
+              <div>Firefox</div>
+            </th>
+            <th>
+              <Icon name="teenyicons:opera-outline" size="1.5em" />
+              <div>Opera</div>
+            </th>
+            <th>
+              <Icon name="hugeicons:safari" size="1.5em" />
+              <div>Safari</div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="feature-cell">
+              <div class="feature-label">
+                <Icon name="ri:windows-line" size="1.5em" />
+                Windows
+              </div>
+            </td>
+            <td>
+              <div class="check">✓</div>
+              <div class="score-yes">89</div>
+            </td>
+            <td>
+              <div class="check">✓</div>
+              <div class="score-yes">89</div>
+            </td>
+            <td>
+              <div class="cross">✕</div>
+              <div class="score-no">No</div>
+            </td>
+            <td>
+              <div class="check">✓</div>
+              <div class="score-yes">75</div>
+            </td>
+            <td>
+              <div class="cross">✕</div>
+              <div class="score-no">No</div>
+            </td>
+          </tr>
+          <tr>
+            <td class="feature-cell">
+              <div class="feature-label">
+                <Icon name="wpf:macos" size="1.5em" />
+                MacOS
+              </div>
+            </td>
+            <td>
+              <div class="check">✓</div>
+              <div class="score-yes">89</div>
+            </td>
+            <td>
+              <div class="check">✓</div>
+              <div class="score-yes">89</div>
+            </td>
+            <td>
+              <div class="cross">✕</div>
+              <div class="score-no">No</div>
+            </td>
+            <td>
+              <div class="check">✓</div>
+              <div class="score-yes">75</div>
+            </td>
+            <td>
+              <div class="cross">✕</div>
+              <div class="score-no">No</div>
+            </td>
+          </tr>
+          <tr>
+            <td class="feature-cell">
+              <div class="feature-label">
+                <Icon name="uil:linux" size="1.5em" />
+                Linux
+              </div>
+            </td>
+            <td>
+              <div class="check">✓</div>
+              <div class="score-yes">89</div>
+            </td>
+            <td>
+              <div class="check">✓</div>
+              <div class="score-yes">89</div>
+            </td>
+            <td>
+              <div class="cross">✕</div>
+              <div class="score-no">No</div>
+            </td>
+            <td>
+              <div class="check">✓</div>
+              <div class="score-yes">75</div>
+            </td>
+            <td>
+              <div class="cross">✕</div>
+              <div class="score-no">No</div>
+            </td>
+          </tr>
+        </tbody>
       </table>
     </div>
   </div>

@@ -14,7 +14,7 @@ body {
   font-family: Rajdhani, Lato, Arial, Helvetica, sans-serif;
   background-color: var(--bg-color);
   color: var(--text-color);
-  margin: 0;
+  margin: 50px 0 0 0;
   padding: 20px;
 }
 
@@ -23,7 +23,8 @@ h1 {
 }
 
 button {
-  display: inline-flex;
+  display: flex;
+  justify-content: center;
   align-items: center;
   background-color: var(--color-primary);
   color: var(--text-color-dark);
@@ -54,11 +55,19 @@ textarea {
   color: var(--text-color);
   border: 1px solid var(--bg-color-light);
   border-radius: 5px;
-  padding: 10px 20px;
+  padding: 10px;
 
   &:focus {
     outline: 2px solid var(--color-primary);
   }
+}
+
+select {
+  background-color: var(--bg-color-medium);
+  color: var(--text-color);
+  border: 1px solid var(--bg-color-light);
+  border-radius: 5px;
+  padding: 10px 20px;
 }
 
 table {

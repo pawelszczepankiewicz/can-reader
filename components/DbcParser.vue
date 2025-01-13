@@ -1,22 +1,45 @@
 <template>
   <div>
     <h1>DBC Parser and CAN Decoder</h1>
-
     <div>
-      <label for="rawData"
-        >Enter raw CAN data (e.g., "0x130 00 7F FF 01"):</label
-      >
-      <input
-        id="rawData"
-        v-model="rawCANData"
-        placeholder="Enter raw CAN data"
-      />
-      <button @click="handleDecode">Decode</button>
-    </div>
+      <!-- Dropdown to select DBC file -->
+      <div class="dbc-wrapper">
+        <div>
+          <div class="dbc-select">
+            <label for="dbcFile">Select DBC File:</label>
+            <select
+              id="dbcFile"
+              v-model="selectedDBCFile"
+              @change="loadDBCFile"
+            >
+              <option v-for="file in dbcFiles" :key="file" :value="file">
+                {{ file }}
+              </option>
+            </select>
+          </div>
 
-    <div>
-      <h2>Decoded Data:</h2>
-      <pre>{{ JSON.stringify(decodedData, null, 2) }}</pre>
+          <!-- Input for raw CAN data -->
+          <div class="can-input">
+            <label for="rawData"
+              >Enter raw CAN data (e.g., "0x130 00 7F FF 01"):</label
+            >
+            <input
+              id="rawData"
+              v-model="rawCANData"
+              placeholder="Enter raw CAN data"
+            />
+            <button @click="handleDecode">
+              <Icon name="tabler:zoom-check" size="1.5em" />Decode
+            </button>
+          </div>
+        </div>
+        <div class="decoded-data">
+          <h2 class="decoded-data-header">Decoded Data:</h2>
+          <pre>{{ JSON.stringify(decodedData, null, 2) }}</pre>
+        </div>
+      </div>
+
+      <!-- Display decoded data -->
     </div>
   </div>
 </template>
@@ -24,30 +47,55 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue';
 
-// Import the DBC file as a raw string
-import dbcContent from '~/data/dbc/ford.dbc?raw';
-
-// Reactive states
+// State variables
+const dbcFiles = ref([]); // List of available DBC files
+const selectedDBCFile = ref(''); // Currently selected file
 const dbcData = reactive({ messages: {} });
-const decodedData = reactive([]);
+const decodedData = ref('');
 const rawCANData = ref('0x092 19 44 11 94 0B B8 15 7C'); // Example CAN data for testing
 
-// Parse the DBC file on component mount
-onMounted(() => {
-  parseDBC(dbcContent);
+// Fetch list of DBC files on component mount
+onMounted(async () => {
+  try {
+    const response = await $fetch('/api/dbc');
+    if (response.error) {
+      console.error(response.error);
+    } else {
+      dbcFiles.value = response;
+      selectedDBCFile.value = dbcFiles.value[0]; // Default to the first file
+      loadDBCFile(); // Load the default file
+    }
+  } catch (error) {
+    console.error('Failed to fetch DBC files:', error);
+  }
 });
 
-// Parse DBC content
+// Fetch and parse the selected DBC file
+const loadDBCFile = async () => {
+  if (!selectedDBCFile.value) return;
+
+  try {
+    const response = await $fetch(`/api/dbc/${selectedDBCFile.value}`);
+    if (response.error) {
+      console.error(response.error);
+    } else {
+      parseDBC(response.content);
+    }
+  } catch (error) {
+    console.error(`Failed to load DBC file ${selectedDBCFile.value}:`, error);
+  }
+};
+
+// Parse the DBC content (same as before)
 const parseDBC = (content) => {
+  dbcData.messages = {}; // Clear previous messages
   const lines = content.split('\n');
   let currentMessage = null;
 
   for (const line of lines) {
-    // Trim leading and trailing whitespace and remove extra spaces inside the line
     const cleanedLine = line.replace(/\s+/g, ' ').trim();
 
     if (cleanedLine.startsWith('BO_')) {
-      // Parse message
       const [, id, name, dlc] =
         cleanedLine.match(/BO_\s*(\d+)\s*(\w+):\s*(\d+)/) || [];
       if (id && name && dlc) {
@@ -60,7 +108,6 @@ const parseDBC = (content) => {
         dbcData.messages[id] = currentMessage;
       }
     } else if (cleanedLine.startsWith('SG_') && currentMessage) {
-      // Parse signal
       const regex =
         /SG_\s*(\w+)\s*:\s*(\d+)\|(\d+)@0[+-]\s*\(([^,]+),([^)]+)\)\s*\[[^\]]*\]\s*"([^"]*)"/;
       const match = cleanedLine.match(regex);
@@ -83,7 +130,7 @@ const parseDBC = (content) => {
   }
 };
 
-// Decode CAN data
+// Decode CAN data (same as before)
 const decodeCANData = (rawData) => {
   const [idHex, ...payloadHex] = rawData.split(' ');
   const id = parseInt(idHex, 16);
@@ -109,58 +156,78 @@ const decodeCANData = (rawData) => {
   return { id, name: message.name, signals: decodedSignals };
 };
 
-// Extract bits from payload
+// Extract bits from payload (same as before)
 const extractBits = (payload, startBit, length) => {
-  const startByte = Math.floor(startBit / 8); // Identify the starting byte
-  const startBitIndex = startBit % 8; // Identify the bit index within the byte
+  const startByte = Math.floor(startBit / 8);
+  const startBitIndex = startBit % 8;
 
   let bitValue = 0;
   let remainingLength = length;
   let byteIndex = startByte;
 
-  // Loop through the bytes until we extract all the required bits
   while (remainingLength > 0) {
     const byte = payload[byteIndex];
     let byteBits;
 
-    // If this is the first byte, we need to start from the specific bit index
     if (byteIndex === startByte) {
-      byteBits = byte >> startBitIndex; // Shift bits to the right to align to startBit
+      byteBits = byte >> startBitIndex;
     } else {
-      byteBits = byte; // All bits of the subsequent bytes are valid
+      byteBits = byte;
     }
 
-    // Determine how many bits to extract from this byte (max 8 bits per byte)
     const bitsToTake = Math.min(remainingLength, 8);
-    const mask = (1 << bitsToTake) - 1; // Create a mask for the required bits
-    const extracted = byteBits & mask; // Mask the byte to get the bits
+    const mask = (1 << bitsToTake) - 1;
+    const extracted = byteBits & mask;
 
-    // Shift the extracted bits into place
     bitValue = (bitValue << bitsToTake) | extracted;
 
-    remainingLength -= bitsToTake; // Decrease remaining bit length
-    byteIndex++; // Move to the next byte
+    remainingLength -= bitsToTake;
+    byteIndex++;
   }
 
-  console.log(`Extracted bits: ${bitValue.toString(2).padStart(length, '0')}`);
   return bitValue;
 };
 
-// Example decoding
+// Handle decoding on button click
 const handleDecode = () => {
   const result = decodeCANData(rawCANData.value);
-  decodedData.push(result);
+  decodedData.value = result;
 };
 </script>
 
-<style scoped>
-pre {
-  padding: 10px;
-  border: 1px solid var(--bg-color-light);
-  border-radius: 5px;
+<style lang="scss" scoped>
+.dbc-wrapper {
+  display: flex;
+  gap: 30px;
 }
 
-#rawData {
-  width: 250px;
+.dbc-select {
+  display: flex;
+  flex-direction: column;
+  min-width: 350px;
+  gap: 10px;
+}
+
+.can-input {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.decoded-data {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  background: var(--bg-color-medium);
+  border: 1px solid var(--bg-color-light);
+  padding: 15px;
+  border-radius: 10px;
+  justify-content: center;
+  flex-grow: 1;
+
+  &-header {
+    margin: 0;
+  }
 }
 </style>

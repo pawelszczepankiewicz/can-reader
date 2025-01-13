@@ -8,8 +8,9 @@
 <style lang="scss" scoped>
 .auth {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  height: 90vh;
 }
 </style>

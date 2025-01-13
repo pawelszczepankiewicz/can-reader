@@ -6,15 +6,17 @@
       <table class="can-table">
         <thead>
           <tr>
-            <th>ID</th>
-            <th>RTR</th>
-            <th>IDE</th>
+            <th style="width: 100px">ID Decinmal</th>
+            <th style="width: 100px">ID Hex</th>
+            <th style="width: 50px">RTR</th>
+            <th style="width: 50px">IDE</th>
             <th>Data</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(data, id) in decodedData" :key="id">
             <td>{{ id }}</td>
+            <td>{{ decimalToHex(+id) }}</td>
             <td>{{ data.rtr }}</td>
             <td>{{ data.ide }}</td>
             <td>{{ data.dataArray.join(' ') }}</td>

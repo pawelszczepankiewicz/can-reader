@@ -2,32 +2,50 @@
   <div class="serial-decoder">
     <h1>CAN Bus Decoder</h1>
 
-    <button @click="toggleConnection" :disabled="isConnected === null">
-      <Icon name="hugeicons:connect" size="1.5em" />{{
-        isConnected ? 'Disconnect from Serial Port' : 'Connect to Serial Port'
-      }}
-    </button>
+    <div class="serial-connection">
+      <div>
+        <button @click="toggleConnection" :disabled="isConnected === null">
+          <Icon name="hugeicons:connect" size="1.5em" />{{
+            isConnected
+              ? 'Disconnect from Serial Port'
+              : 'Connect to Serial Port'
+          }}
+        </button>
 
-    <h3>
-      Number of ports recognized by browser:
-      <span class="color-primary">{{ ports.length }}</span>
-    </h3>
-    <p v-for="(port, index) in ports">
-      {{ index + 1 }}. PORT connection status:.
-      <span
-        class="port-status"
-        :class="{
-          'color-danger': !port.connected,
-          'color-primary': port.connected,
-        }"
-        >{{ port.connected.toString() }}</span
-      >
-    </p>
+        <h3>
+          Number of COM ports recognized by browser:
+          <span class="color-primary">{{ ports.length }}</span>
+        </h3>
+        <h4>
+          Port connection status:
+          <span
+            class="port-status"
+            :class="{
+              'color-danger': !isConnected,
+              'color-primary': isConnected,
+            }"
+          >
+            {{ isConnected }}</span
+          >
+        </h4>
+        <p v-for="(port, index) in ports">
+          {{ index + 1 }}. PORT connection status:.
+          <span
+            class="port-status"
+            :class="{
+              'color-danger': !port.connected,
+              'color-primary': port.connected,
+            }"
+            >{{ port.connected.toString() }}</span
+          >
+        </p>
+      </div>
 
-    <div class="output">
-      <p class="output-label">Output:</p>
-      <pre v-if="output.length > 0">{{ output.join('\n') }}</pre>
-      <p class="output-no-data" v-else>No data available.</p>
+      <div class="output">
+        <p class="output-label">Output:</p>
+        <pre v-if="output.length > 0">{{ output.join('\n') }}</pre>
+        <p class="output-no-data" v-else>No data available.</p>
+      </div>
     </div>
 
     <CanDataTable :rawData="currentOutput" />
@@ -38,12 +56,11 @@
 // Reactive state variables
 const isConnected = ref(false);
 const output = ref([]);
-const currentOutput = ref([]); // Ensure this is an array to hold multiple data items
+const currentOutput = ref([]);
 const ports = ref([]);
+const currentBytes = ref(null);
 let port = null;
 let reader = null;
-
-console.log(ports);
 
 // Function to connect or disconnect from Arduino
 const toggleConnection = async () => {
@@ -64,6 +81,7 @@ const connectToArduino = async () => {
     reader = port.readable.getReader();
     while (true) {
       const { value, done } = await reader.read();
+      currentBytes.value = value;
       if (done) break;
 
       const rawData = new TextDecoder('utf-8').decode(value).trim();
@@ -117,6 +135,10 @@ onMounted(async () => {
   border: 1px solid var(--bg-color-light);
   padding: 15px;
   border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex-grow: 1;
 
   &-label {
     margin: 0;
@@ -128,6 +150,11 @@ onMounted(async () => {
     margin-bottom: 0;
     font-style: italic;
   }
+}
+
+.serial-connection {
+  display: flex;
+  gap: 30px;
 }
 
 .port-status {
