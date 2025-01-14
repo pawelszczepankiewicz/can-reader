@@ -1,7 +1,8 @@
 <template>
-  <div class="header">
-    <Icon name="arcticons:hackerskb" size="2.5em" />
-  </div>
+  <header class="header">
+    <Icon name="arcticons:car-parking" size="4em" />
+    <div class="header-title">Car Hacking</div>
+  </header>
 </template>
 
 <style lang="scss" scoped>
@@ -10,6 +11,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  gap: 10px;
   padding: 10px;
   background: rgb(15, 23, 42, 0.2);
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
@@ -22,5 +24,10 @@
   font-weight: 600;
   font-size: 20px;
   z-index: 1000;
+
+  &-title {
+    font-size: 32px;
+    font-weight: 600;
+  }
 }
 </style>

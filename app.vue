@@ -16,6 +16,7 @@
 
 <script setup lang="ts">
 const isMobile = useIsMobile();
+const globalDbcData = useState('globalDbcData', () => ({ messages: {} })); // Initialize globalDbcData
 </script>
 
 <style scoped lang="scss">
@@ -31,6 +32,7 @@ const isMobile = useIsMobile();
 
 .main-layout {
   display: flex;
+  align-items: flex-start;
   gap: 20px;
 }
 

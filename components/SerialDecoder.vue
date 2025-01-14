@@ -1,7 +1,5 @@
 <template>
   <div class="serial-decoder">
-    <h1>CAN Bus Decoder</h1>
-
     <div class="serial-connection">
       <div>
         <button @click="toggleConnection" :disabled="isConnected === null">

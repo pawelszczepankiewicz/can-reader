@@ -1,25 +1,33 @@
 <template>
   <div class="can-decoder">
     <h1>CAN Bus Data Table</h1>
-    <p v-for="data in badData">Bad: {{ data }}</p>
     <div class="table-wrapper">
       <table class="can-table">
         <thead>
           <tr>
-            <th style="width: 100px">ID Decinmal</th>
             <th style="width: 100px">ID Hex</th>
+            <th style="width: 100px">ID Decimal</th>
             <th style="width: 50px">RTR</th>
             <th style="width: 50px">IDE</th>
-            <th>Data</th>
+            <th style="width: 200px">Data Hex</th>
+            <th>Parsed</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(data, id) in decodedData" :key="id">
             <td>{{ id }}</td>
-            <td>{{ decimalToHex(+id) }}</td>
+            <td>{{ hexToDecimal(id) }}</td>
             <td>{{ data.rtr }}</td>
             <td>{{ data.ide }}</td>
             <td>{{ data.dataArray.join(' ') }}</td>
+            <td>
+              {{
+                decodeCanData(
+                  `${id},${data.rtr},${data.ide},${data.dataArray.join(',')}`,
+                  globalDbcData
+                )
+              }}
+            </td>
           </tr>
         </tbody>
       </table>
@@ -42,6 +50,7 @@ const props = defineProps({
 const decodedData = ref({});
 const badData = ref([]);
 const testData = computed(() => rawTestCanData);
+const globalDbcData = useState('globalDbcData');
 
 const parseCANData = (data) => {
   try {
@@ -94,16 +103,26 @@ const parseCANData = (data) => {
     // Validate that all data bytes are valid hexadecimal values
     const dataArray = dataBytes.map((byte) => {
       const value = parseInt(byte, 16);
+
       if (isNaN(value) || value < 0x00 || value > 0xff) {
         console.error('Invalid data byte:', byte);
+
         badData.value.push(data);
+
         throw new Error('Invalid data byte format');
       }
-      return value;
+
+      return byte;
     });
 
     // Return the parsed CAN data
-    const finalData = { id: idNumber, rtr, ide, dataArray };
+    const finalData = {
+      id,
+      rtr,
+      ide,
+      dataArray,
+    };
+
     return finalData;
   } catch (err) {
     console.error('Error parsing CAN data:', err.message);
@@ -111,6 +130,13 @@ const parseCANData = (data) => {
     return null;
   }
 };
+
+watch(
+  () => badData.value,
+  () => {
+    console.log('badData.value changed:', badData.value);
+  }
+);
 
 const updateDecodedData = (parsedData) => {
   if (parsedData?.id) {

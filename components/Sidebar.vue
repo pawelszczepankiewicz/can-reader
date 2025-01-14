@@ -27,6 +27,8 @@
         >
       </li>
     </ul>
+
+    <DbcParserSelect class="dbc-parser-select" />
   </div>
 </template>
 
@@ -67,5 +69,9 @@
       }
     }
   }
+}
+
+.dbc-parser-select {
+  padding: 10px;
 }
 </style>

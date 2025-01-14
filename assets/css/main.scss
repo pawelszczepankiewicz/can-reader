@@ -102,3 +102,13 @@ table td:hover {
 .color-danger {
   color: var(--color-danger);
 }
+
+.page-enter-active,
+.page-leave-active {
+  transition: all 0.2s;
+}
+.page-enter-from,
+.page-leave-to {
+  opacity: 0.2;
+  filter: blur(5px);
+}
