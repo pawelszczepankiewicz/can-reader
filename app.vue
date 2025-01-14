@@ -1,7 +1,43 @@
 <template>
   <div>
+    <div v-if="isMobile" class="no-mobile">
+      <h1>Works only on Desktop!</h1>
+    </div>
     <Header />
-    <NuxtRouteAnnouncer />
-    <NuxtPage />
+    <div class="main-layout">
+      <Sidebar />
+      <NuxtRouteAnnouncer />
+      <div class="nuxt-page">
+        <NuxtPage />
+      </div>
+    </div>
   </div>
 </template>
+
+<script setup lang="ts">
+const isMobile = useIsMobile();
+</script>
+
+<style scoped lang="scss">
+.no-mobile {
+  position: fixed;
+  inset: 0;
+  background-color: var(--bg-color);
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.main-layout {
+  display: flex;
+  gap: 20px;
+}
+
+.nuxt-page {
+  border: 1px solid var(--bg-color-light);
+  border-radius: 10px;
+  padding: 20px;
+  width: 100%;
+}
+</style>

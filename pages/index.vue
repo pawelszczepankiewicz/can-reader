@@ -1,31 +1,17 @@
 <template>
-  <section v-if="isMobile" class="no-mobile">
-    <h1>Works only on Desktop!</h1>
-  </section>
-  <section class="main" v-else>
-    <h1>CAN & DBC Online Decoder</h1>
-    <CompabilityInfo />
-    <HowItWorks />
+  <section class="main">
+    <h1 class="main-title">CAN & DBC Online Decoder</h1>
     <SerialDecoder />
-    <DbcParser />
   </section>
 </template>
 
-<script setup lang="ts">
-const isMobile = useIsMobile();
-</script>
-
-<style>
+<style lang="scss" scoped>
 .main {
   max-width: 1200px;
-  margin: 0 auto;
-}
+  margin: 0 auto 0 auto;
 
-.no-mobile {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  text-align: center;
+  &-title {
+    margin-top: 0;
+  }
 }
 </style>

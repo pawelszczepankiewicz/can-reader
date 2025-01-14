@@ -6,9 +6,7 @@
 
 <style lang="scss" scoped>
 .header {
-  position: fixed;
   height: 50px;
-  inset: 10px 20px auto 20px;
   display: flex;
   justify-content: center;
   align-items: center;

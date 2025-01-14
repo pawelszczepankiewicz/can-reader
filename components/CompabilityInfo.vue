@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h2>Compatibility Table: Browsers & OS</h2>
+    <h2>Browsers & OS</h2>
     <div>
       <table>
         <thead>

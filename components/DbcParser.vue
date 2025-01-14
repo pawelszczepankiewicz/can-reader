@@ -1,6 +1,5 @@
 <template>
   <div>
-    <h1>DBC Parser and CAN Decoder</h1>
     <div>
       <!-- Dropdown to select DBC file -->
       <div class="dbc-wrapper">
