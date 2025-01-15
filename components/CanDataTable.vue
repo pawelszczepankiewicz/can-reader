@@ -49,7 +49,7 @@
 </template>
 
 <script setup>
-import rawTestCanData from '~/data/sample-raw-can-data.js';
+// import rawTestCanData from '~/data/sample-raw-can-data.js';
 
 const props = defineProps({
   rawData: {
@@ -61,7 +61,7 @@ const props = defineProps({
 // Reactive state for decoded data
 const decodedData = ref({});
 const badData = ref([]);
-const testData = computed(() => rawTestCanData);
+// const testData = computed(() => rawTestCanData);
 const globalDbcData = useState('globalDbcData');
 const idMakrkedAsRead = ref([]);
 
@@ -173,29 +173,29 @@ const updateDecodedData = (parsedData) => {
   }
 };
 
-// watch(
-//   () => props.rawData,
-//   (newRawData) => {
-//     if (!newRawData || newRawData.length === 0) {
-//       console.log('No data received');
-//       return;
-//     }
-//     console.log('watch run');
+watch(
+  () => props.rawData,
+  (newRawData) => {
+    if (!newRawData || newRawData.length === 0) {
+      console.log('No data received');
+      return;
+    }
+    console.log('watch run');
 
-//     newRawData.forEach((data) => {
-//       const parsedData = parseCANData(data);
-//       updateDecodedData(parsedData);
-//     });
-//   },
-//   { immediate: true, deep: true }
-// );
+    newRawData.forEach((data) => {
+      const parsedData = parseCANData(data);
+      updateDecodedData(parsedData);
+    });
+  },
+  { immediate: true, deep: true }
+);
 
-onMounted(() => {
-  testData.value.forEach((data) => {
-    const parsedData = parseCANData(data);
-    updateDecodedData(parsedData);
-  });
-});
+// onMounted(() => {
+//   testData.value.forEach((data) => {
+//     const parsedData = parseCANData(data);
+//     updateDecodedData(parsedData);
+//   });
+// });
 </script>
 
 <style scoped>
