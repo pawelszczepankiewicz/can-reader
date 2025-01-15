@@ -10,7 +10,7 @@
             <th style="width: 50px">RTR</th>
             <th style="width: 50px">IDE</th>
             <th style="width: 200px">Data Hex</th>
-            <th>Parsed</th>
+            <!-- <th>Parsed</th> -->
             <th style="width: 200px">Status</th>
           </tr>
         </thead>
@@ -23,14 +23,14 @@
             <td>{{ data.rtr }}</td>
             <td>{{ data.ide }}</td>
             <td>{{ data.dataArray.join(' ') }}</td>
-            <td>
+            <!-- <td>
               {{
                 decodeCanData(
                   `${id},${data.rtr},${data.ide},${data.dataArray.join(',')}`,
                   globalDbcData
                 )
               }}
-            </td>
+            </td> -->
             <td class="mark-read">
               <input
                 id="checkbox"
@@ -60,15 +60,11 @@ const props = defineProps({
 
 // Reactive state for decoded data
 const decodedData = ref({});
-const badData = ref([]);
 // const testData = computed(() => rawTestCanData);
 const globalDbcData = useState('globalDbcData');
 const idMakrkedAsRead = ref([]);
 
 const markAsRead = (id) => {
-  console.log(idMakrkedAsRead.value);
-  console.log(idMakrkedAsRead.value.includes(id));
-
   if (idMakrkedAsRead.value.includes(id)) {
     console.log('Already marked as read');
 
@@ -78,7 +74,6 @@ const markAsRead = (id) => {
 
     idMakrkedAsRead.value.push(id);
   }
-  console.log('all ', idMakrkedAsRead.value);
 };
 
 const parseCANData = (data) => {
@@ -93,7 +88,6 @@ const parseCANData = (data) => {
         parts.length,
         parts
       );
-      badData.value.push(data);
       return null;
     }
 
@@ -104,28 +98,24 @@ const parseCANData = (data) => {
     const idNumber = parseInt(id, 16);
     if (isNaN(idNumber)) {
       console.error('Invalid ID format:', id);
-      badData.value.push(data);
       return null;
     }
 
     // Validate the ID range (11-bit or 29-bit format)
     if (idNumber < 0 || idNumber > 0x1fffffff) {
       console.error('ID out of range for 29-bit format:', idNumber);
-      badData.value.push(data);
       return null;
     }
 
     // Validate RTR format: '1' for RTR, '0' for non-RTR
     if (rtr !== '0' && rtr !== '1') {
       console.error('Invalid RTR format: expected "0" or "1", got', rtr);
-      badData.value.push(data);
       return null;
     }
 
     // Validate IDE format: '1' for extended, '0' for standard
     if (ide !== '0' && ide !== '1') {
       console.error('Invalid IDE format: expected "0" or "1", got', ide);
-      badData.value.push(data);
       return null;
     }
 
@@ -135,8 +125,6 @@ const parseCANData = (data) => {
 
       if (isNaN(value) || value < 0x00 || value > 0xff) {
         console.error('Invalid data byte:', byte);
-
-        badData.value.push(data);
 
         throw new Error('Invalid data byte format');
       }
@@ -155,17 +143,9 @@ const parseCANData = (data) => {
     return finalData;
   } catch (err) {
     console.error('Error parsing CAN data:', err.message);
-    badData.value.push(data);
     return null;
   }
 };
-
-watch(
-  () => badData.value,
-  () => {
-    console.log('badData.value changed:', badData.value);
-  }
-);
 
 const updateDecodedData = (parsedData) => {
   if (parsedData?.id) {

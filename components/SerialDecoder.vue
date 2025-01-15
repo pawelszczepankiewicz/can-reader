@@ -78,24 +78,36 @@ const connectToArduino = async () => {
     isConnected.value = true;
     output.value.push('Connected to Arduino. Waiting for data...');
 
+    const decoder = new TextDecoder('utf-8');
+    let buffer = ''; // Buffer to store partial data
     reader = port.readable.getReader();
+
     while (true) {
       const { value, done } = await reader.read();
       currentBytes.value = value;
       if (done) break;
 
-      const rawData = new TextDecoder('utf-8').decode(value).trim();
+      // Decode the chunk and add it to the buffer
+      buffer += decoder.decode(value);
 
-      currentOutput.value.push(rawData);
+      // Process lines from the buffer
+      let lines = buffer.split('\r\n');
+      buffer = lines.pop(); // Keep the incomplete line in the buffer
 
-      // Keep array size to 100 items
-      if (currentOutput.value.length > 100) {
-        currentOutput.value.shift(); // Remove the oldest item if array exceeds size
+      for (const line of lines) {
+        currentOutput.value.push(line.trim()); // Add complete lines to output
+
+        // Keep array size to 100 items
+        if (currentOutput.value.length > 100) {
+          currentOutput.value.shift(); // Remove the oldest item if array exceeds size
+        }
       }
     }
   } catch (err) {
     console.error('Error connecting to Arduino:', err);
     output.value.push(`Error: ${err.message}`);
+  } finally {
+    if (reader) reader.releaseLock();
   }
 };
 
