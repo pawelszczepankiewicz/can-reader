@@ -11,11 +11,14 @@
             <th style="width: 50px">IDE</th>
             <th style="width: 200px">Data Hex</th>
             <th>Parsed</th>
+            <th style="width: 200px">Status</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(data, id) in decodedData" :key="id">
-            <td>{{ id }}</td>
+            <td :class="{ 'is-not-read': !idMakrkedAsRead.includes(id) }">
+              {{ id }}
+            </td>
             <td>{{ hexToDecimal(id) }}</td>
             <td>{{ data.rtr }}</td>
             <td>{{ data.ide }}</td>
@@ -27,6 +30,15 @@
                   globalDbcData
                 )
               }}
+            </td>
+            <td class="mark-read">
+              <input
+                id="checkbox"
+                type="checkbox"
+                :value="id"
+                @change="markAsRead(id)"
+              />
+              <label for="checkbox">Mark read</label>
             </td>
           </tr>
         </tbody>
@@ -51,6 +63,23 @@ const decodedData = ref({});
 const badData = ref([]);
 const testData = computed(() => rawTestCanData);
 const globalDbcData = useState('globalDbcData');
+const idMakrkedAsRead = ref([]);
+
+const markAsRead = (id) => {
+  console.log(idMakrkedAsRead.value);
+  console.log(idMakrkedAsRead.value.includes(id));
+
+  if (idMakrkedAsRead.value.includes(id)) {
+    console.log('Already marked as read');
+
+    idMakrkedAsRead.value = idMakrkedAsRead.value.filter((i) => i !== id);
+  } else {
+    console.log('Not marked as read');
+
+    idMakrkedAsRead.value.push(id);
+  }
+  console.log('all ', idMakrkedAsRead.value);
+};
 
 const parseCANData = (data) => {
   try {
@@ -169,4 +198,15 @@ onMounted(() => {
 });
 </script>
 
-<style scoped></style>
+<style scoped>
+.is-not-read {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.mark-read {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+}
+</style>
