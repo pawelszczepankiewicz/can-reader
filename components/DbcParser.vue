@@ -12,7 +12,9 @@
               v-model="rawCANData"
               placeholder="id, rtr, ide, data"
             />
-            <p>Sample: 092,0,0,19,44,11,94,0B,B8,15,7C</p>
+            <p class="sample">Sample:</p>
+            <p class="sample-data-header">ID,RTR,IDE,DATA</p>
+            <p class="sample-data">092,0,0,19,44,11,94,0B,B8,15,7C</p>
             <button @click="handleDecode">
               <Icon name="tabler:zoom-check" size="1.5em" />Decode
             </button>
@@ -23,8 +25,6 @@
           <pre>{{ JSON.stringify(decodedData, null, 2) }}</pre>
         </div>
       </div>
-
-      <!-- Display decoded data -->
     </div>
   </div>
 </template>
@@ -73,6 +73,21 @@ const handleDecode = () => {
 
   &-header {
     margin: 0;
+  }
+}
+
+.sample {
+  margin: 0;
+
+  &-data {
+    &-header {
+      margin: 0;
+      letter-spacing: 1px;
+      color: var(--color-primary);
+    }
+    margin: 0;
+    font-size: 18px;
+    font-style: italic;
   }
 }
 </style>

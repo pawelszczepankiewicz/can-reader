@@ -7,10 +7,14 @@
 
 <style lang="scss" scoped>
 .auth {
+  h1 {
+    margin: 0 0 20px 0;
+  }
+
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 90vh;
+  min-height: 446px;
 }
 </style>
