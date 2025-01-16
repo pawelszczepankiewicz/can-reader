@@ -8,6 +8,12 @@
         <Icon name="mdi:cable-data" size="2em" /><span>CAN Decoder</span>
       </li>
       <li
+        @click="$router.push('/cansend').catch(() => {})"
+        :class="{ active: $route.path === '/cansend' }"
+      >
+        <Icon name="lineicons:upload-1" size="2em" /><span>CAN Sender</span>
+      </li>
+      <li
         @click="$router.push('/compatybility').catch(() => {})"
         :class="{ active: $route.path === '/compatybility' }"
       >

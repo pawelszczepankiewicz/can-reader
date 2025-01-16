@@ -45,8 +45,12 @@
         <p class="output-no-data" v-else>No data available.</p>
       </div>
     </div>
-
-    <CanDataTable :rawData="currentOutput" />
+    <ClientOnly>
+      <CanDataTable
+        @disconnect="disconnectFromArduino"
+        :rawData="currentOutput"
+      />
+    </ClientOnly>
   </div>
 </template>
 

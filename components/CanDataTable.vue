@@ -1,8 +1,8 @@
 <template>
   <div class="can-decoder">
     <h1>CAN Bus Data Table</h1>
+    <h3>Excluded IDs:</h3>
     <p class="excluded">
-      <h3>Excluded IDs:</h3>
       <p class="excluded-list" v-if="excludedIds.length">
         <span
           v-for="eid in excludedIds"
@@ -82,11 +82,14 @@ const props = defineProps({
   },
 });
 
+const emit = defineEmits(['disconnect']);
+
 const decodedData = ref({});
 const testData = computed(() => rawTestCanData);
 const globalDbcData = useState('globalDbcData');
 const idMakrkedAsRead = ref([]);
 const excludedIds = ref([]);
+const errorCount = ref(0);
 
 const excludeId = (id) => {
   if (excludedIds.value.includes(id)) {
@@ -121,6 +124,9 @@ const markAsRead = (id, checked) => {
 
 const parseCANData = (data) => {
   try {
+    if(errorCount.value > 100) {
+      emit('disconnect'); 
+    }
     // Split the input string by commas
     const parts = data.split(',');
 
@@ -131,6 +137,7 @@ const parseCANData = (data) => {
         parts.length,
         parts
       );
+      errorCount.value++;
       return null;
     }
 
@@ -141,24 +148,32 @@ const parseCANData = (data) => {
     const idNumber = parseInt(id, 16);
     if (isNaN(idNumber)) {
       console.error('Invalid ID format:', id);
+      
+      errorCount.value++;
       return null;
     }
 
     // Validate the ID range (11-bit or 29-bit format)
     if (idNumber < 0 || idNumber > 0x1fffffff) {
       console.error('ID out of range for 29-bit format:', idNumber);
+      
+      errorCount.value++;
       return null;
     }
 
     // Validate RTR format: '1' for RTR, '0' for non-RTR
     if (rtr !== '0' && rtr !== '1') {
       console.error('Invalid RTR format: expected "0" or "1", got', rtr);
+      
+      errorCount.value++;
       return null;
     }
 
     // Validate IDE format: '1' for extended, '0' for standard
     if (ide !== '0' && ide !== '1') {
       console.error('Invalid IDE format: expected "0" or "1", got', ide);
+      
+      errorCount.value++;
       return null;
     }
 
@@ -168,7 +183,8 @@ const parseCANData = (data) => {
 
       if (isNaN(value) || value < 0x00 || value > 0xff) {
         console.error('Invalid data byte:', byte);
-
+        
+        errorCount.value++;
         throw new Error('Invalid data byte format');
       }
 
@@ -209,7 +225,6 @@ const updateDecodedData = (parsedData) => {
 //       console.log('No data received');
 //       return;
 //     }
-//     console.log('watch run');
 
 //     newRawData.forEach((data) => {
 //       const parsedData = parseCANData(data);
@@ -222,8 +237,6 @@ const updateDecodedData = (parsedData) => {
 onMounted(() => {
   testData.value.forEach((data) => {
     const parsedData = parseCANData(data);
-    console.log(parsedData);
-
     updateDecodedData(parsedData);
   });
 });
