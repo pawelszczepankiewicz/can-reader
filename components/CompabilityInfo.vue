@@ -38,19 +38,19 @@
             </td>
             <td>
               <div class="check">✓</div>
-              <div class="score-yes">89</div>
+              <div class="score-yes">Ver > 89</div>
             </td>
             <td>
-              <div class="check">✓</div>
-              <div class="score-yes">89</div>
+              <Icon name="stash:question-light" size="2em" />
+              <div class="score-no">Not tested</div>
             </td>
             <td>
               <div class="cross">✕</div>
               <div class="score-no">No</div>
             </td>
             <td>
-              <div class="check">✓</div>
-              <div class="score-yes">75</div>
+              <Icon name="stash:question-light" size="2em" />
+              <div class="score-no">Not tested</div>
             </td>
             <td>
               <div class="cross">✕</div>
@@ -65,20 +65,20 @@
               </div>
             </td>
             <td>
-              <div class="check">✓</div>
-              <div class="score-yes">89</div>
+              <Icon name="stash:question-light" size="2em" />
+              <div class="score-no">Not tested</div>
             </td>
             <td>
-              <div class="check">✓</div>
-              <div class="score-yes">89</div>
+              <Icon name="stash:question-light" size="2em" />
+              <div class="score-no">Not tested</div>
             </td>
             <td>
               <div class="cross">✕</div>
               <div class="score-no">No</div>
             </td>
             <td>
-              <div class="check">✓</div>
-              <div class="score-yes">75</div>
+              <Icon name="stash:question-light" size="2em" />
+              <div class="score-no">Not tested</div>
             </td>
             <td>
               <div class="cross">✕</div>
@@ -93,20 +93,20 @@
               </div>
             </td>
             <td>
-              <div class="check">✓</div>
-              <div class="score-yes">89</div>
+              <Icon name="stash:question-light" size="2em" />
+              <div class="score-no">Not tested</div>
             </td>
             <td>
-              <div class="check">✓</div>
-              <div class="score-yes">89</div>
+              <Icon name="stash:question-light" size="2em" />
+              <div class="score-no">Not tested</div>
             </td>
             <td>
               <div class="cross">✕</div>
               <div class="score-no">No</div>
             </td>
             <td>
-              <div class="check">✓</div>
-              <div class="score-yes">75</div>
+              <Icon name="stash:question-light" size="2em" />
+              <div class="score-no">Not tested</div>
             </td>
             <td>
               <div class="cross">✕</div>

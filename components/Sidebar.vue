@@ -3,7 +3,7 @@
     <ul class="sidebar-list">
       <li :class="{ active: $route.path === '/' }">
         <Icon name="mdi:cable-data" size="2em" /><span
-          ><nuxt-link to="/">CAN Decode</nuxt-link>r</span
+          ><nuxt-link to="/">CAN Decoder</nuxt-link></span
         >
       </li>
       <li :class="{ active: $route.path === '/compatybility' }">
@@ -14,6 +14,11 @@
       <li :class="{ active: $route.path === '/how' }">
         <Icon name="stash:question" size="2em" /><span
           ><nuxt-link to="/how">How it works</nuxt-link></span
+        >
+      </li>
+      <li :class="{ active: $route.path === '/hardware' }">
+        <Icon name="mage:chip" size="2em" /><span
+          ><nuxt-link to="/hardware">Hardware</nuxt-link></span
         >
       </li>
       <li :class="{ active: $route.path === '/code' }">

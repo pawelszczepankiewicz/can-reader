@@ -46,9 +46,7 @@
       </div>
     </div>
 
-    {{ currentOutput }}
-
-    <!-- <CanDataTable :rawData="currentOutput" /> -->
+    <CanDataTable :rawData="currentOutput" />
   </div>
 </template>
 

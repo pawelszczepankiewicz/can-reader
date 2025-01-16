@@ -1,8 +1,11 @@
 <template>
-  <div class="code-block">
-    <pre class="language-javascript">
-        <code ref="codeElement">{{ code }}</code>
-      </pre>
+  <div>
+    <p>Instal in Arduino library:</p>
+    <div class="code-block">
+      <pre class="language-javascript">
+          <code ref="codeElement">{{ code }}</code>
+        </pre>
+    </div>
   </div>
 </template>
 
