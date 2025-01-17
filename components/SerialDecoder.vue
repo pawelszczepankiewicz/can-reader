@@ -78,7 +78,7 @@ const connectToArduino = async () => {
     port = await navigator.serial.requestPort();
     await port.open({ baudRate: 250000 });
     isConnected.value = true;
-    output.value.push('Connected to Arduino. Waiting for data...');
+    printToOutput('Connected to Arduino. Waiting for data...');
 
     const decoder = new TextDecoder('utf-8');
     let buffer = ''; // Buffer to store partial data
@@ -97,7 +97,7 @@ const connectToArduino = async () => {
       buffer = lines.pop(); // Keep the incomplete line in the buffer
 
       for (const line of lines) {
-        currentOutput.value.push(line.trim()); // Add complete lines to output
+        currentprintToOutput(line.trim()); // Add complete lines to output
 
         // Keep array size to 100 items
         if (currentOutput.value.length > 100) {
@@ -107,7 +107,7 @@ const connectToArduino = async () => {
     }
   } catch (err) {
     console.error('Error connecting to Arduino:', err);
-    output.value.push(`Error: ${err.message}`);
+    printToOutput(`Error: ${err.message}`);
   } finally {
     if (reader) reader.releaseLock();
   }
@@ -126,11 +126,18 @@ const disconnectFromArduino = async () => {
     }
 
     isConnected.value = false;
-    output.value.push('Disconnected from Arduino.');
+    printToOutput('Disconnected from Arduino.');
   } catch (err) {
     console.error('Error disconnecting from Arduino:', err);
-    output.value.push(`Error: ${err.message}`);
+    printToOutput(`Error: ${err.message}`);
   }
+};
+
+const printToOutput = (data) => {
+  if (output.value.length > 3) {
+    output.value.shift();
+  }
+  output.value.push(data);
 };
 
 onMounted(async () => {
@@ -138,7 +145,7 @@ onMounted(async () => {
     ports.value = await navigator.serial.getPorts();
   } catch (err) {
     console.error('Error checking port connection:', err);
-    output.value.push(`Error: ${err.message}`);
+    printToOutput(`Error: ${err.message}`);
   }
 });
 </script>

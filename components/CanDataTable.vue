@@ -1,8 +1,8 @@
 <template>
   <div class="can-decoder">
     <h1>CAN Bus Data Table</h1>
-    <h3>Excluded IDs:</h3>
-    <p class="excluded">
+    <div class="excluded">
+      <h3>Excluded IDs:</h3>
       <p class="excluded-list" v-if="excludedIds.length">
         <span
           v-for="eid in excludedIds"
@@ -12,7 +12,7 @@
         >
       </p>
       <p class="excluded-list-text" v-else>None</p>
-    </p>
+    </div>
 
     <div class="table-wrapper">
       <table class="can-table">
@@ -29,24 +29,19 @@
         </thead>
         <tbody>
           <tr
-            v-for="(data, id) in decodedData"
-            :key="id"
-            :class="{ 'is-read': idMakrkedAsRead.includes(id) }"
+            v-for="data in decodedData"
+            :key="data.id"
+            :class="{ 'is-read': idMakrkedAsRead.includes(data.id) }"
           >
             <td>
-              {{ id }}
+              {{ data.id }}
             </td>
-            <td>{{ hexToDecimal(id) }}</td>
+            <td>{{ hexToDecimal(data.id) }}</td>
             <td>{{ data.rtr }}</td>
             <td>{{ data.ide }}</td>
             <td>{{ data.dataArray.join(' ') }}</td>
             <td>
-              {{
-                decodeCanData(
-                  `${id},${data.rtr},${data.ide},${data.dataArray.join(',')}`,
-                  globalDbcData
-                )
-              }}
+              {{ getDecodedMessage(data) }}
             </td>
             <td class="status">
               <div class="status-container">
@@ -54,8 +49,10 @@
                   <input
                     id="checkbox"
                     type="checkbox"
-                    :value="id"
-                    @change="(event) => markAsRead(id, event.target.checked)"
+                    :value="data.id"
+                    @change="
+                      (event) => markAsRead(data.id, event.target.checked)
+                    "
                   />
                   <label for="checkbox">Mark read</label>
                 </div>
@@ -123,87 +120,18 @@ const markAsRead = (id, checked) => {
 };
 
 const parseCANData = (data) => {
-  try {
-    if(errorCount.value > 100) {
-      emit('disconnect'); 
-    }
-    // Split the input string by commas
-    const parts = data.split(',');
+  const parsedData = parseRawCanData(data);
 
-    // Ensure there are at least 4 parts: ID, RTR, IDE, and at least one data byte
-    if (parts.length < 4) {
-      console.error(
-        'Invalid CAN data format: expected at least 4 parts, got',
-        parts.length,
-        parts
-      );
-      errorCount.value++;
-      return null;
-    }
-
-    // Destructure the first three parts and treat the rest as data bytes
-    const [id, rtr, ide, ...dataBytes] = parts;
-
-    // Validate the ID as a number in hexadecimal or decimal format
-    const idNumber = parseInt(id, 16);
-    if (isNaN(idNumber)) {
-      console.error('Invalid ID format:', id);
-      
-      errorCount.value++;
-      return null;
-    }
-
-    // Validate the ID range (11-bit or 29-bit format)
-    if (idNumber < 0 || idNumber > 0x1fffffff) {
-      console.error('ID out of range for 29-bit format:', idNumber);
-      
-      errorCount.value++;
-      return null;
-    }
-
-    // Validate RTR format: '1' for RTR, '0' for non-RTR
-    if (rtr !== '0' && rtr !== '1') {
-      console.error('Invalid RTR format: expected "0" or "1", got', rtr);
-      
-      errorCount.value++;
-      return null;
-    }
-
-    // Validate IDE format: '1' for extended, '0' for standard
-    if (ide !== '0' && ide !== '1') {
-      console.error('Invalid IDE format: expected "0" or "1", got', ide);
-      
-      errorCount.value++;
-      return null;
-    }
-
-    // Validate that all data bytes are valid hexadecimal values
-    const dataArray = dataBytes.map((byte) => {
-      const value = parseInt(byte, 16);
-
-      if (isNaN(value) || value < 0x00 || value > 0xff) {
-        console.error('Invalid data byte:', byte);
-        
-        errorCount.value++;
-        throw new Error('Invalid data byte format');
-      }
-
-      return byte;
-    });
-
-    // Return the parsed CAN data
-    const finalData = {
-      id,
-      rtr,
-      ide,
-      dataArray,
-    };
-
-    return finalData;
-  } catch (err) {
-    console.error('Error parsing CAN data:', err.message);
-    return null;
+  if (errorCount.value > 100) {
+    emit('disconnect');
+    errorCount.value = 0;
   }
+
+  if (!parsedData) {
+    errorCount.value++;
+  }
+
+  return parsedData;
 };
 
 const updateDecodedData = (parsedData) => {
@@ -217,6 +145,26 @@ const updateDecodedData = (parsedData) => {
     )
   );
 };
+
+const getDecodedMessage = (data) => {
+  const result = decodeCanData(
+    `${data.id},${data.rtr},${data.ide},${data.dataArray.join(',')}`,
+    globalDbcData.value
+  );
+
+  console.log(result);
+
+  return result;
+};
+
+watch(
+  globalDbcData,
+  () => {
+    console.log('DBC data changed, updating decoded messages...');
+    runDecodinToRefresh();
+  },
+  { deep: true } // Ensure it watches nested properties
+);
 
 // watch(
 //   () => props.rawData,
@@ -252,6 +200,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 5px;
+  margin-bottom: 10px;
 
   h3 {
     margin: 0;
