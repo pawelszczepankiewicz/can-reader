@@ -23,7 +23,7 @@
             <th style="width: 50px">RTR</th>
             <th style="width: 50px">IDE</th>
             <th style="width: 200px">Data Hex</th>
-            <th>Parsed</th>
+            <th>Parsed with DBC file</th>
             <th style="width: 200px">Status</th>
           </tr>
         </thead>
@@ -41,7 +41,25 @@
             <td>{{ data.ide }}</td>
             <td>{{ data.dataArray.join(' ') }}</td>
             <td>
-              {{ getDecodedMessage(data) }}
+              <span v-if="!computedDecodedMessages[data.id]?.id">
+                {{ computedDecodedMessages[data.id] }}
+              </span>
+              <span v-else class="decoded-message">
+                <span>Hover to see</span>
+                <Icon name="material-symbols:info" size="1em" />
+                <span class="decoded-message-hover">
+                  <p class="color-primary">
+                    ID: {{ computedDecodedMessages[data.id].id }} -
+                    {{ computedDecodedMessages[data.id].name }}
+                  </p>
+                  <p
+                    v-for="(signal, key) in computedDecodedMessages[data.id]
+                      .signals"
+                  >
+                    {{ key }}: {{ signal }}
+                  </p>
+                </span>
+              </span>
             </td>
             <td class="status">
               <div class="status-container">
@@ -56,8 +74,11 @@
                   />
                   <label for="checkbox">Mark read</label>
                 </div>
-                <p class="status-exclude" @click="excludeId(id)">
-                  <Icon name="material-symbols:close" size="1em" />
+                <p class="status-exclude">
+                  <span class="status-icon" @click="excludeId(data.id)">
+                    <Icon name="material-symbols:close" size="1em" />
+                  </span>
+                  <span>Exclude</span>
                 </p>
               </div>
             </td>
@@ -147,15 +168,33 @@ const updateDecodedData = (parsedData) => {
 };
 
 const getDecodedMessage = (data) => {
+  console.log(data);
+
   const result = decodeCanData(
     `${data.id},${data.rtr},${data.ide},${data.dataArray.join(',')}`,
     globalDbcData.value
   );
 
-  console.log(result);
+  if (result.error) {
+    return result.error;
+  }
 
   return result;
 };
+
+const computedDecodedMessages = computed(() => {
+  if (!decodedData.value) return {};
+
+  return Object.fromEntries(
+    Object.entries(decodedData.value).map(([id, data]) => {
+      const result = decodeCanData(
+        `${data.id},${data.rtr},${data.ide},${data.dataArray.join(',')}`,
+        globalDbcData.value
+      );
+      return [id, result.error ? result.error : result];
+    })
+  );
+});
 
 watch(
   globalDbcData,
@@ -228,6 +267,10 @@ onMounted(() => {
 }
 
 .status {
+  p {
+    margin: 0;
+  }
+
   &-container {
     display: flex;
     gap: 5px;
@@ -243,6 +286,13 @@ onMounted(() => {
   }
 
   &-exclude {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+  }
+
+  &-icon {
     margin: 0;
     height: 16px;
     color: var(--color-danger);
@@ -250,6 +300,42 @@ onMounted(() => {
     border-radius: 5px;
     padding: 0;
     cursor: pointer;
+  }
+}
+
+.decoded-message {
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+  text-decoration: underline;
+
+  &:hover {
+    color: var(--color-primary);
+    .decoded-message-hover {
+      display: block;
+    }
+  }
+
+  &-hover {
+    display: none;
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    width: 300px;
+
+    background-color: var(--bg-color-medium);
+    border: 1px solid var(--bg-color-light);
+    border-radius: 10px;
+    padding: 10px;
+    color: var(--text-color);
+    text-align: start;
+
+    p {
+      margin: 0;
+    }
   }
 }
 </style>

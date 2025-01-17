@@ -25,7 +25,6 @@ export default function (
   }
 
   const [idHex, rtr, ide, ...payloadHex] = rawData.split(',');
-  console.log(idHex, rtr, ide, payloadHex);
 
   const id = parseInt(idHex, 16);
   const payload = payloadHex.map((byte) => parseInt(byte, 16));
@@ -33,7 +32,7 @@ export default function (
   const message = dbcData.messages[id];
 
   if (!message) {
-    return { error: `No message for ID ${id}` };
+    return { error: `Message not found` };
   }
 
   const decodedSignals: DecodedSignal = {};

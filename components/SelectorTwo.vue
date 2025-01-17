@@ -1,28 +1,44 @@
 <template>
-  <div
-    class="selector-login"
-    :class="{ active: active === 'login' }"
-    @click="setActive('login')"
-  >
-    Log In
-  </div>
-  <div
-    class="selector-signin"
-    :class="{ active: active === 'signin' }"
-    @click="setActive('signin')"
-  >
-    Sign In
+  <div class="selector">
+    <div
+      class="selector-item-one"
+      :class="{ active: active === 'item-one' }"
+      @click="setActive('item-one')"
+    >
+      {{ one }}
+    </div>
+    <div
+      class="selector-item-two"
+      :class="{ active: active === 'item-two' }"
+      @click="setActive('item-two')"
+    >
+      {{ two }}
+    </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-const active = ref('login');
+const props = defineProps({
+  one: {
+    type: String,
+    required: true,
+  },
+  two: {
+    type: String,
+    required: true,
+  },
+});
+
+const active = ref('item-one');
+
+const emit = defineEmits(['change']);
+
 const setActive = (state: string) => {
   active.value = state;
-  if (state === 'login') {
-    // do login
-  } else if (state === 'signin') {
-    // do signin
+  if (state === 'item-one') {
+    emit('change', state);
+  } else if (state === 'item-two') {
+    emit('change', state);
   }
 };
 </script>
@@ -38,17 +54,22 @@ const setActive = (state: string) => {
   text-align: center;
   font-weight: 600;
 
-  &-login {
+  &-item-one {
     width: 100%;
     border-radius: 5px;
     padding: 5px 10px;
     cursor: pointer;
   }
-  &-signin {
+  &-item-two {
     width: 100%;
     border-radius: 5px;
     padding: 5px 10px;
     cursor: pointer;
   }
+}
+
+.active {
+  background-color: var(--bg-color-medium);
+  color: var(--text-color);
 }
 </style>

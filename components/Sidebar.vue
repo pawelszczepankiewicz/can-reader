@@ -55,6 +55,8 @@
 
 <style lang="scss" scoped>
 .sidebar {
+  position: sticky;
+  top: 10px;
   min-width: 250px;
   background-color: var(--bg-color-medium);
   border: 1px solid var(--bg-color-light);

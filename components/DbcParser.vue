@@ -1,10 +1,9 @@
 <template>
   <div>
     <div>
-      <!-- Dropdown to select DBC file -->
+      <InfoPanel>Please select correct DBC file in the sidebar!</InfoPanel>
       <div class="dbc-wrapper">
         <div>
-          <!-- Input for raw CAN data -->
           <div class="can-input">
             <label for="rawData">Enter raw CAN data:</label>
             <input
@@ -80,14 +79,15 @@ const handleDecode = () => {
   margin: 0;
 
   &-data {
+    margin: 0;
+    font-size: 18px;
+    font-style: italic;
+
     &-header {
       margin: 0;
       letter-spacing: 1px;
       color: var(--color-primary);
     }
-    margin: 0;
-    font-size: 18px;
-    font-style: italic;
   }
 }
 </style>

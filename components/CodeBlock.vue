@@ -28,18 +28,22 @@
         </pre>
     </div>
     <p>Then upload this code to Arduino or other device:</p>
-    <SelectorTwo />
-    <h3>Read data:</h3>
-    <div class="code-block">
-      <pre class="language-javascript">
-          <code ref="codeElement">{{ code }}</code>
-        </pre>
+    <SelectorTwo @change="setCodeType" one="Read" two="Write" />
+    <div v-if="codeType == 'read'">
+      <h3>Read data:</h3>
+      <div class="code-block">
+        <pre class="language-javascript">
+            <code ref="codeElement">{{ code }}</code>
+          </pre>
+      </div>
     </div>
-    <h3>Send data:</h3>
-    <div class="code-block">
-      <pre class="language-javascript">
-          <code ref="codeElement">{{ codeSend }}</code>
-        </pre>
+    <div v-if="codeType == 'write'">
+      <h3>Send data:</h3>
+      <div class="code-block">
+        <pre class="language-javascript">
+            <code ref="codeElement">{{ codeSend }}</code>
+          </pre>
+      </div>
     </div>
   </div>
 </template>
@@ -51,6 +55,17 @@ const props = defineProps({
     default: 'javascript', // Default language
   },
 });
+
+const codeType = ref('read');
+
+const setCodeType = (type) => {
+  if (type == 'item-one') {
+    codeType.value = 'read';
+  }
+  if (type == 'item-two') {
+    codeType.value = 'write';
+  }
+};
 
 const code = `
 #include <CAN.h> // Include the CAN library to enable communication on the CAN bus
@@ -98,7 +113,6 @@ void loop() {
 `;
 
 const codeSend = `
-
 #include <CAN.h>
 
 void setup() {
