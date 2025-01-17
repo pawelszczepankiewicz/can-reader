@@ -1,7 +1,7 @@
 <template>
   <header class="header">
     <Icon name="arcticons:car-parking" size="4em" />
-    <div class="header-title">Car Hacking</div>
+    <div class="header-title">CAN & DBC Online Decoder</div>
   </header>
 </template>
 

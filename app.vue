@@ -17,6 +17,7 @@
 <script setup lang="ts">
 const isMobile = useIsMobile();
 const globalDbcData = useState('globalDbcData', () => ({ messages: {} })); // Initialize globalDbcData
+const isConnected = useState('isConnected', () => false);
 </script>
 
 <style scoped lang="scss">

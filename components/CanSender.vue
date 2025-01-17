@@ -1,5 +1,21 @@
+<template>
+  <div class="can-sender">
+    <PortConnectionStatus />
+    <label for="can-input">Enter CAN Data:</label>
+    <input
+      id="can-input"
+      v-model="canData"
+      type="text"
+      placeholder="092,0,0,19,44,11,94,0B,B8,15,7C"
+    />
+    <button @click="sendCanData" :disabled="!isConnected">Send</button>
+  </div>
+</template>
+
 <script setup>
 import { ref } from 'vue';
+
+const isConnected = useState('isConnected');
 
 const canData = ref('092,0,0,19,44,11,94,0B,B8,15,7C');
 
@@ -27,19 +43,6 @@ const sendCanData = async () => {
   }
 };
 </script>
-
-<template>
-  <div class="can-sender">
-    <label for="can-input">Enter CAN Data:</label>
-    <input
-      id="can-input"
-      v-model="canData"
-      type="text"
-      placeholder="092,0,0,19,44,11,94,0B,B8,15,7C"
-    />
-    <button @click="sendCanData">Send</button>
-  </div>
-</template>
 
 <style scoped>
 .can-sender {

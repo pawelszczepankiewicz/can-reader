@@ -1,6 +1,6 @@
 <template>
   <section class="main">
-    <h1 class="main-title">CAN & DBC Online Decoder</h1>
+    <h1 class="main-title">CAN Reader & Decoder</h1>
     <SerialDecoder />
   </section>
 </template>

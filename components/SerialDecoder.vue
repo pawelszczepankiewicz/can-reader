@@ -14,18 +14,7 @@
           Number of COM ports recognized by browser:
           <span class="color-primary">{{ ports.length }}</span>
         </h3>
-        <h4>
-          Port connection status:
-          <span
-            class="port-status"
-            :class="{
-              'color-danger': !isConnected,
-              'color-primary': isConnected,
-            }"
-          >
-            {{ isConnected }}</span
-          >
-        </h4>
+        <PortConnectionStatus />
         <p v-for="(port, index) in ports">
           {{ index + 1 }}. PORT connection status:.
           <span
@@ -56,7 +45,7 @@
 
 <script setup>
 // Reactive state variables
-const isConnected = ref(false);
+const isConnected = useState('isConnected');
 const output = ref([]);
 const currentOutput = ref([]);
 const ports = ref([]);
