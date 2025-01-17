@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="app">
     <div v-if="isMobile" class="no-mobile">
       <h1>Works only on Desktop!</h1>
     </div>
@@ -20,6 +20,11 @@ const globalDbcData = useState('globalDbcData', () => ({ messages: {} })); // In
 </script>
 
 <style scoped lang="scss">
+.app {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
 .no-mobile {
   position: fixed;
   inset: 0;

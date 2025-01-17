@@ -8,7 +8,7 @@
 <style lang="scss" scoped>
 .main {
   max-width: 1200px;
-  margin: 0 auto 0 auto;
+  margin: 0 auto 20px auto;
 
   &-title {
     margin-top: 0;

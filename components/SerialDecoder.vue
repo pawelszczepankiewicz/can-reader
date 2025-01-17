@@ -89,19 +89,16 @@ const connectToArduino = async () => {
       currentBytes.value = value;
       if (done) break;
 
-      // Decode the chunk and add it to the buffer
       buffer += decoder.decode(value);
-
-      // Process lines from the buffer
       let lines = buffer.split('\r\n');
-      buffer = lines.pop(); // Keep the incomplete line in the buffer
+      buffer = lines.pop();
 
       for (const line of lines) {
-        currentprintToOutput(line.trim()); // Add complete lines to output
+        // TODO need to seend data and just overwrite same ID
+        currentOutput.value.push(line.trim());
 
-        // Keep array size to 100 items
         if (currentOutput.value.length > 100) {
-          currentOutput.value.shift(); // Remove the oldest item if array exceeds size
+          currentOutput.value.shift();
         }
       }
     }
@@ -143,6 +140,7 @@ const printToOutput = (data) => {
 onMounted(async () => {
   try {
     ports.value = await navigator.serial.getPorts();
+    printToOutput(`Successfully found COM ports: ${ports.value.length}`);
   } catch (err) {
     console.error('Error checking port connection:', err);
     printToOutput(`Error: ${err.message}`);

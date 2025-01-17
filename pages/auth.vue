@@ -15,6 +15,6 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  min-height: 446px;
+  min-height: 508px;
 }
 </style>
