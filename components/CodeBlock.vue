@@ -152,10 +152,12 @@ void loop() {
       Serial.println();
     }
   }
-}
-`;
+}`;
 
 const codeSend = `
+In progress`;
+
+const codeSendTest = `
 #include <CAN.h>
 
 void setup() {
@@ -224,8 +226,7 @@ void loop() {
         break;
     }
   }
-}
-`;
+}`;
 </script>
 
 <style scoped>

@@ -125,6 +125,7 @@ const updateDecodedData = (parsedData) => {
   }
 };
 
+// TO MUCH PERFORMANCE HIT
 const computedDecodedMessages = computed(() => {
   if (!decodedData.value) return {};
 

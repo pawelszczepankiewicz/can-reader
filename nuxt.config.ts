@@ -41,5 +41,17 @@ export default defineNuxtConfig({
     },
   },
 
+  runtimeConfig: {
+    public: {
+      apiKey: 'AIzaSyCKVeXNzf9XtcjgdCLiH-tQ0_aTsgTQi-E',
+      authDomain: 'can-dbc-decoder.firebaseapp.com',
+      projectId: 'can-dbc-decoder',
+      storageBucket: 'can-dbc-decoder.firebasestorage.app',
+      messagingSenderId: '174424656882',
+      appId: '1:174424656882:web:adb2a885ddde1978ee796b',
+      measurementId: 'G-RGX1WM5FSK',
+    },
+  },
+
   modules: ['@nuxt/icon'],
 });

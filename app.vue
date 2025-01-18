@@ -1,7 +1,7 @@
 <template>
   <div class="app">
     <div v-if="isMobile" class="no-mobile">
-      <h1>Works only on Desktop!</h1>
+      <h1>Due to Serial API limitations, this app works only on Desktop.</h1>
     </div>
     <Header />
     <div class="main-layout">
@@ -47,6 +47,8 @@ onMounted(async () => {
   display: flex;
   justify-content: center;
   align-items: center;
+  text-align: center;
+  padding: 20px;
 }
 
 .main-layout {

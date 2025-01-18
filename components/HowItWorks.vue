@@ -45,7 +45,7 @@ const steps = [
     icon: 'material-symbols-light:table-outline',
     title: 'Step 5',
     description:
-      'Navigate to the application’s data tab to view the raw CAN (Controller Area Network) data being transmitted, displayed in a structured table format.',
+      'Navigate to the application’s CAN Decoder tab to view the raw CAN (Controller Area Network) data being transmitted, displayed in a structured table format.',
   },
   {
     id: 6,

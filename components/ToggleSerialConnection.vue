@@ -45,11 +45,7 @@ const connectToArduino = async () => {
 
       for (const line of lines) {
         // TODO need to seend data and just overwrite same ID
-        currentOutput.value.push(line.trim());
-
-        if (currentOutput.value.length > 100) {
-          currentOutput.value.shift();
-        }
+        currentOutput.value = line.trim();
       }
     }
   } catch (err) {
