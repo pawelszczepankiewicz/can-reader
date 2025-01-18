@@ -24,7 +24,7 @@ onMounted(async () => {
       console.error(response.error);
     } else {
       dbcFiles.value = response;
-      selectedDBCFile.value = dbcFiles.value[0]; // Default to the first file
+      selectedDBCFile.value = dbcFiles.value[16]; // Default to the first file
       loadDBCFile();
     }
   } catch (error) {
@@ -35,6 +35,7 @@ onMounted(async () => {
 // Fetch and parse the selected DBC file
 const loadDBCFile = async () => {
   if (!selectedDBCFile.value) return;
+  console.log(selectedDBCFile.value);
 
   try {
     // Fetch the URL of the DBC file

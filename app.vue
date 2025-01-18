@@ -4,7 +4,7 @@
       <h1>Due to Serial API limitations, this app works only on Desktop.</h1>
     </div>
     <Header />
-    <div class="main-layout">
+    <div v-if="!isMobile" class="main-layout">
       <Sidebar />
       <NuxtRouteAnnouncer />
       <div class="nuxt-page">
@@ -21,6 +21,7 @@ const isConnected = useState('isConnected', () => false);
 const ports = useState('ports', () => []);
 const output = useState('output', () => []);
 const currentOutput = useState('currentOutput', () => '');
+const isSampleDataRunning = useState('isSampleDataRunning', () => false);
 
 onMounted(async () => {
   try {

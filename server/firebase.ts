@@ -15,8 +15,6 @@ const firebaseConfig = {
 };
 
 export function initializeFirebaseStorage() {
-  console.log('initializeFirebaseStorage');
-
   if (!firebaseApp) {
     firebaseApp = initializeApp(firebaseConfig);
   }

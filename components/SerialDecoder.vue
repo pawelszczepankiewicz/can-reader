@@ -15,6 +15,9 @@
       </div>
     </div>
     <ClientOnly>
+      <button @click="toggleSampleData">
+        {{ isSampleDataRunning ? 'Stop Sample Data' : 'Start Sample Data' }}
+      </button>
       <CanDataTable />
     </ClientOnly>
   </div>
@@ -24,32 +27,50 @@
 import rawTestCanData from '~/data/sample-raw-can-data.js';
 const testData = computed(() => rawTestCanData);
 const output = useState('output');
+const isSampleDataRunning = useState('isSampleDataRunning');
+const isConnected = useState('isConnected');
+const currentOutput = useState('currentOutput');
+
+const toggleSampleData = () => {
+  if (isConnected.value) {
+    output.value = 'Close Serial Connection to use Sample Data';
+    return;
+  }
+
+  if (isSampleDataRunning.value) {
+    stopSampleData();
+    isSampleDataRunning.value = false;
+  } else {
+    startSampleData();
+    isSampleDataRunning.value = true;
+  }
+};
 
 // SIMULATE CAN DATA INCOMING
-const currentOutput = useState('currentOutput');
-if (false) {
-  const intervalId = ref(null);
-  onMounted(async () => {
-    intervalId.value = simulateCanData(
-      testData.value,
-      (data) => {
-        currentOutput.value = data;
-      },
-      10
-    );
-  });
-  onUnmounted(() => {
-    clearInterval(intervalId.value);
-  });
-  function simulateCanData(dataArray, callback, interval) {
-    let index = 0;
+const intervalId = ref(null);
 
-    return setInterval(() => {
-      callback(dataArray[index]);
-      index = (index + 1) % dataArray.length; // Loop back to 0 when reaching the end
-    }, interval);
-  }
+const startSampleData = () => {
+  intervalId.value = simulateCanData(
+    testData.value,
+    (data) => {
+      currentOutput.value = data;
+    },
+    10
+  );
+};
+
+function simulateCanData(dataArray, callback, interval) {
+  let index = 0;
+
+  return setInterval(() => {
+    callback(dataArray[index]);
+    index = (index + 1) % dataArray.length; // Loop back to 0 when reaching the end
+  }, interval);
 }
+
+const stopSampleData = () => {
+  clearInterval(intervalId.value);
+};
 </script>
 
 <style lang="scss" scoped>
@@ -78,10 +99,5 @@ if (false) {
 .serial-connection {
   display: flex;
   gap: 30px;
-}
-
-.port-status {
-  text-transform: uppercase;
-  font-weight: 600;
 }
 </style>
