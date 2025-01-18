@@ -23,31 +23,32 @@
 <script setup>
 import rawTestCanData from '~/data/sample-raw-can-data.js';
 const testData = computed(() => rawTestCanData);
-
 const output = useState('output');
-const currentOutput = useState('currentOutput');
 
 // SIMULATE CAN DATA INCOMING
-const intervalId = ref(null);
-onMounted(async () => {
-  intervalId.value = simulateCanData(
-    testData.value,
-    (data) => {
-      currentOutput.value = data;
-    },
-    10
-  );
-});
-onUnmounted(() => {
-  clearInterval(intervalId.value);
-});
-function simulateCanData(dataArray, callback, interval) {
-  let index = 0;
+const currentOutput = useState('currentOutput');
+if (false) {
+  const intervalId = ref(null);
+  onMounted(async () => {
+    intervalId.value = simulateCanData(
+      testData.value,
+      (data) => {
+        currentOutput.value = data;
+      },
+      10
+    );
+  });
+  onUnmounted(() => {
+    clearInterval(intervalId.value);
+  });
+  function simulateCanData(dataArray, callback, interval) {
+    let index = 0;
 
-  return setInterval(() => {
-    callback(dataArray[index]);
-    index = (index + 1) % dataArray.length; // Loop back to 0 when reaching the end
-  }, interval);
+    return setInterval(() => {
+      callback(dataArray[index]);
+      index = (index + 1) % dataArray.length; // Loop back to 0 when reaching the end
+    }, interval);
+  }
 }
 </script>
 
