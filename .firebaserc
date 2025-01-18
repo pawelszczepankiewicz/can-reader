@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "can-dbc-decoder": "can-dbc-decoder"
+  },
+  "targets": {},
+  "etags": {},
+  "dataconnectEmulatorConfig": {}
+}

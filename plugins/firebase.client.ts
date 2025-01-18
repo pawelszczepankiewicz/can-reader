@@ -12,7 +12,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     storageBucket: config.public.storageBucket,
     messagingSenderId: config.public.messagingSenderId,
     appId: config.public.appId,
-    databaseURL: config.public.databaseURL,
+    databaseURL: config.public.databaseURL as string,
     measurementId: config.public.measurementId,
   };
 

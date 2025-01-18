@@ -1,12 +1,18 @@
-import { promises as fs } from 'fs';
-import path from 'path';
+import { getStorage, ref as storageRef, listAll } from 'firebase/storage';
+import { initializeFirebaseStorage } from '~/server/firebase';
 
 export default defineEventHandler(async () => {
-  const dbcDirectory = path.resolve('data/dbc');
+  const storage = initializeFirebaseStorage();
+  const dbcFolderRef = storageRef(storage, 'dbc/'); // Reference to the 'dbc/' folder in Firebase Storage
+
   try {
-    const files = await fs.readdir(dbcDirectory);
-    return files.filter((file) => file.endsWith('.dbc')); // Return only `.dbc` files
+    const fileList = await listAll(dbcFolderRef); // List all files in the 'dbc/' folder
+    const fileNames = fileList.items.map((item) =>
+      item.name.replace('dbc/', '')
+    ); // Get file names without the 'dbc/' prefix
+
+    return fileNames; // Return the list of file names (just filenames, not URLs)
   } catch (error) {
-    return { error: 'Failed to read DBC files', details: error.message };
+    return { error: 'Failed to list DBC files', details: error.message };
   }
 });

@@ -25,7 +25,7 @@ onMounted(async () => {
     } else {
       dbcFiles.value = response;
       selectedDBCFile.value = dbcFiles.value[0]; // Default to the first file
-      loadDBCFile(); // Load the default file
+      loadDBCFile();
     }
   } catch (error) {
     console.error('Failed to fetch DBC files:', error);
@@ -37,11 +37,20 @@ const loadDBCFile = async () => {
   if (!selectedDBCFile.value) return;
 
   try {
+    // Fetch the URL of the DBC file
     const response = await $fetch(`/api/dbc/${selectedDBCFile.value}`);
+
     if (response.error) {
       console.error(response.error);
     } else {
-      parseDBC(response.content);
+      const fileUrl = response.url;
+
+      // Fetch the file content from the Firebase Storage URL
+      const fileResponse = await fetch(fileUrl);
+      const fileContent = await fileResponse.text(); // Get the content as text
+
+      // Now parse the DBC content
+      parseDBC(fileContent);
     }
   } catch (error) {
     console.error(`Failed to load DBC file ${selectedDBCFile.value}:`, error);

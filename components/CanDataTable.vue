@@ -23,7 +23,7 @@
             <th style="width: 50px">RTR</th>
             <th style="width: 50px">IDE</th>
             <th style="width: 200px">Data Hex</th>
-            <th>Parsed with DBC file</th>
+            <!-- <th>Parsed with DBC file</th> -->
             <th style="width: 200px">Status</th>
           </tr>
         </thead>
@@ -41,7 +41,7 @@
             <td>{{ data.rtr }}</td>
             <td>{{ data.ide }}</td>
             <td>{{ data.dataArray.join(' ') }}</td>
-            <td>
+            <!-- <td>
               <span v-if="!computedDecodedMessages[data.id]?.id">
                 {{ computedDecodedMessages[data.id] }}
               </span>
@@ -61,7 +61,7 @@
                   </p>
                 </span>
               </span>
-            </td>
+            </td> -->
             <td class="status">
               <div class="status-container">
                 <div class="status-read">
@@ -126,22 +126,22 @@ const updateDecodedData = (parsedData) => {
 };
 
 // TO MUCH PERFORMANCE HIT
-const computedDecodedMessages = computed(() => {
-  if (!decodedData.value) return {};
+// const computedDecodedMessages = computed(() => {
+//   if (!decodedData.value) return {};
 
-  const result = {};
+//   const result = {};
 
-  for (const id in decodedData.value) {
-    const data = decodedData.value[id];
-    const decoded = decodeCanData(
-      `${data.id},${data.rtr},${data.ide},${data.dataArray.join(',')}`,
-      globalDbcData.value
-    );
-    result[id] = decoded.error ? decoded.error : decoded;
-  }
+//   for (const id in decodedData.value) {
+//     const data = decodedData.value[id];
+//     const decoded = decodeCanData(
+//       `${data.id},${data.rtr},${data.ide},${data.dataArray.join(',')}`,
+//       globalDbcData.value
+//     );
+//     result[id] = decoded.error ? decoded.error : decoded;
+//   }
 
-  return result;
-});
+//   return result;
+// });
 
 watch(
   () => currentOutput.value,
