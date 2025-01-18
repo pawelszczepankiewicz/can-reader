@@ -20,6 +20,7 @@ const globalDbcData = useState('globalDbcData', () => ({ messages: {} })); // In
 const isConnected = useState('isConnected', () => false);
 const ports = useState('ports', () => []);
 const output = useState('output', () => []);
+const currentOutput = useState('currentOutput', () => '');
 
 onMounted(async () => {
   try {

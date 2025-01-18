@@ -2,18 +2,8 @@
   <div class="serial-decoder">
     <div class="serial-connection">
       <div>
-        <button @click="toggleConnection" :disabled="isConnected === null">
-          <Icon name="hugeicons:connect" size="1.5em" />{{
-            isConnected
-              ? 'Disconnect from Serial Port'
-              : 'Connect to Serial Port'
-          }}
-        </button>
-
-        <h3>
-          Number of COM ports recognized by browser:
-          <span class="color-primary">{{ ports.length }}</span>
-        </h3>
+        <ToggleSerialConnection />
+        <NumberOfPorts />
         <PortConnectionStatus />
         <AvailablePorts />
       </div>
@@ -25,90 +15,40 @@
       </div>
     </div>
     <ClientOnly>
-      <CanDataTable
-        @disconnect="disconnectFromArduino"
-        :rawData="currentOutput"
-      />
+      <CanDataTable />
     </ClientOnly>
   </div>
 </template>
 
 <script setup>
-// Reactive state variables
-const isConnected = useState('isConnected');
-const ports = useState('ports');
+import rawTestCanData from '~/data/sample-raw-can-data.js';
+const testData = computed(() => rawTestCanData);
+
 const output = useState('output');
+const currentOutput = useState('currentOutput');
 
-const currentOutput = ref([]);
-const currentBytes = ref(null);
-let port = null;
-let reader = null;
+// SIMULATE CAN DATA INCOMING
+const intervalId = ref(null);
+onMounted(async () => {
+  intervalId.value = simulateCanData(
+    testData.value,
+    (data) => {
+      currentOutput.value = data;
+    },
+    10
+  );
+});
+onUnmounted(() => {
+  clearInterval(intervalId.value);
+});
+function simulateCanData(dataArray, callback, interval) {
+  let index = 0;
 
-// Function to connect or disconnect from Arduino
-const toggleConnection = async () => {
-  if (isConnected.value) {
-    await disconnectFromArduino();
-  } else {
-    await connectToArduino();
-  }
-};
-
-const connectToArduino = async () => {
-  try {
-    port = await navigator.serial.requestPort();
-    await port.open({ baudRate: 250000 });
-    isConnected.value = true;
-    printToOutput('Connected to Arduino. Waiting for data...');
-
-    const decoder = new TextDecoder('utf-8');
-    let buffer = ''; // Buffer to store partial data
-    reader = port.readable.getReader();
-
-    while (true) {
-      const { value, done } = await reader.read();
-      currentBytes.value = value;
-      if (done) break;
-
-      buffer += decoder.decode(value);
-      let lines = buffer.split('\r\n');
-      buffer = lines.pop();
-
-      for (const line of lines) {
-        // TODO need to seend data and just overwrite same ID
-        currentOutput.value.push(line.trim());
-
-        if (currentOutput.value.length > 100) {
-          currentOutput.value.shift();
-        }
-      }
-    }
-  } catch (err) {
-    console.error('Error connecting to Arduino:', err);
-    printToOutput(`Error: ${err.message}`);
-  } finally {
-    if (reader) reader.releaseLock();
-  }
-};
-
-const disconnectFromArduino = async () => {
-  try {
-    if (reader) {
-      reader.releaseLock();
-      reader = null;
-    }
-
-    if (port && port.readable) {
-      await port.close();
-      port = null;
-    }
-
-    isConnected.value = false;
-    printToOutput('Disconnected from Arduino.');
-  } catch (err) {
-    console.error('Error disconnecting from Arduino:', err);
-    printToOutput(`Error: ${err.message}`);
-  }
-};
+  return setInterval(() => {
+    callback(dataArray[index]);
+    index = (index + 1) % dataArray.length; // Loop back to 0 when reaching the end
+  }, interval);
+}
 </script>
 
 <style lang="scss" scoped>

@@ -30,6 +30,7 @@
         <tbody>
           <tr
             v-for="data in decodedData"
+            v-show="!excludedIds.includes(data.id)"
             :key="data.id"
             :class="{ 'is-read': idMakrkedAsRead.includes(data.id) }"
           >
@@ -91,45 +92,23 @@
 </template>
 
 <script setup>
-import rawTestCanData from '~/data/sample-raw-can-data.js';
-
-const props = defineProps({
-  rawData: {
-    type: Array,
-    required: true,
-  },
-});
-
-const emit = defineEmits(['disconnect']);
+const globalDbcData = useState('globalDbcData');
+const currentOutput = useState('currentOutput');
 
 const decodedData = ref({});
-const testData = computed(() => rawTestCanData);
-const globalDbcData = useState('globalDbcData');
 const idMakrkedAsRead = ref([]);
 const excludedIds = ref([]);
-const errorCount = ref(0);
 
 const excludeId = (id) => {
   if (excludedIds.value.includes(id)) {
     return;
   } else {
     excludedIds.value.push(id);
-    idMakrkedAsRead.value = idMakrkedAsRead.value.filter((i) => i !== id);
-    runDecodinToRefresh();
   }
 };
 
 const removeExcludedId = (id) => {
   excludedIds.value = excludedIds.value.filter((i) => i !== id);
-  runDecodinToRefresh();
-};
-
-const runDecodinToRefresh = () => {
-  // Chage to rawData
-  testData.value.forEach((data) => {
-    const parsedData = parseCANData(data);
-    updateDecodedData(parsedData);
-  });
 };
 
 const markAsRead = (id, checked) => {
@@ -140,93 +119,50 @@ const markAsRead = (id, checked) => {
   }
 };
 
-const parseCANData = (data) => {
-  const parsedData = parseRawCanData(data);
-
-  if (errorCount.value > 100) {
-    emit('disconnect');
-    errorCount.value = 0;
-  }
-
-  if (!parsedData) {
-    errorCount.value++;
-  }
-
-  return parsedData;
-};
-
 const updateDecodedData = (parsedData) => {
   if (parsedData?.id) {
     decodedData.value[parsedData.id] = parsedData;
   }
-
-  decodedData.value = Object.fromEntries(
-    Object.entries(decodedData.value).filter(
-      ([id]) => !excludedIds.value.includes(id)
-    )
-  );
-};
-
-const getDecodedMessage = (data) => {
-  console.log(data);
-
-  const result = decodeCanData(
-    `${data.id},${data.rtr},${data.ide},${data.dataArray.join(',')}`,
-    globalDbcData.value
-  );
-
-  if (result.error) {
-    return result.error;
-  }
-
-  return result;
 };
 
 const computedDecodedMessages = computed(() => {
   if (!decodedData.value) return {};
 
-  return Object.fromEntries(
-    Object.entries(decodedData.value).map(([id, data]) => {
-      const result = decodeCanData(
-        `${data.id},${data.rtr},${data.ide},${data.dataArray.join(',')}`,
-        globalDbcData.value
-      );
-      return [id, result.error ? result.error : result];
-    })
-  );
+  const result = {};
+
+  for (const id in decodedData.value) {
+    const data = decodedData.value[id];
+    const decoded = decodeCanData(
+      `${data.id},${data.rtr},${data.ide},${data.dataArray.join(',')}`,
+      globalDbcData.value
+    );
+    result[id] = decoded.error ? decoded.error : decoded;
+  }
+
+  return result;
 });
+
+watch(
+  () => currentOutput.value,
+  (newRawData) => {
+    if (!newRawData || newRawData.length === 0) {
+      console.log('No data received');
+      return;
+    }
+
+    const parsedData = parseRawCanData(newRawData);
+    updateDecodedData(parsedData);
+  },
+  { immediate: true, deep: true }
+);
 
 watch(
   globalDbcData,
   () => {
     console.log('DBC data changed, updating decoded messages...');
-    runDecodinToRefresh();
   },
-  { deep: true } // Ensure it watches nested properties
+  { deep: true }
 );
-
-// watch(
-//   () => props.rawData,
-//   (newRawData) => {
-//     if (!newRawData || newRawData.length === 0) {
-//       console.log('No data received');
-//       return;
-//     }
-
-//     newRawData.forEach((data) => {
-//       const parsedData = parseCANData(data);
-//       updateDecodedData(parsedData);
-//     });
-//   },
-//   { immediate: true, deep: true }
-// );
-
-onMounted(() => {
-  testData.value.forEach((data) => {
-    const parsedData = parseCANData(data);
-    updateDecodedData(parsedData);
-  });
-});
 </script>
 
 <style lang="scss" scoped>
