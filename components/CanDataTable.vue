@@ -156,7 +156,6 @@ watch(
   () => currentOutput.value,
   (newRawData) => {
     if (!newRawData || newRawData.length === 0) {
-      console.log('No data received');
       return;
     }
 
@@ -166,13 +165,7 @@ watch(
   { immediate: true, deep: true }
 );
 
-watch(
-  globalDbcData,
-  () => {
-    console.log('DBC data changed, updating decoded messages...');
-  },
-  { deep: true }
-);
+watch(globalDbcData, () => {}, { deep: true });
 </script>
 
 <style lang="scss" scoped>

@@ -35,7 +35,6 @@ onMounted(async () => {
 // Fetch and parse the selected DBC file
 const loadDBCFile = async () => {
   if (!selectedDBCFile.value) return;
-  console.log(selectedDBCFile.value);
 
   try {
     // Fetch the URL of the DBC file
