@@ -15,17 +15,7 @@
           <span class="color-primary">{{ ports.length }}</span>
         </h3>
         <PortConnectionStatus />
-        <p v-for="(port, index) in ports">
-          {{ index + 1 }}. PORT connection status:.
-          <span
-            class="port-status"
-            :class="{
-              'color-danger': !port.connected,
-              'color-primary': port.connected,
-            }"
-            >{{ port.connected.toString() }}</span
-          >
-        </p>
+        <AvailablePorts />
       </div>
 
       <div class="output">
@@ -46,9 +36,10 @@
 <script setup>
 // Reactive state variables
 const isConnected = useState('isConnected');
-const output = ref([]);
+const ports = useState('ports');
+const output = useState('output');
+
 const currentOutput = ref([]);
-const ports = ref([]);
 const currentBytes = ref(null);
 let port = null;
 let reader = null;
@@ -118,23 +109,6 @@ const disconnectFromArduino = async () => {
     printToOutput(`Error: ${err.message}`);
   }
 };
-
-const printToOutput = (data) => {
-  if (output.value.length > 3) {
-    output.value.shift();
-  }
-  output.value.push(data);
-};
-
-onMounted(async () => {
-  try {
-    ports.value = await navigator.serial.getPorts();
-    printToOutput(`Successfully found COM ports: ${ports.value.length}`);
-  } catch (err) {
-    console.error('Error checking port connection:', err);
-    printToOutput(`Error: ${err.message}`);
-  }
-});
 </script>
 
 <style lang="scss" scoped>

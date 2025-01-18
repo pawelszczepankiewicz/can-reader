@@ -18,6 +18,18 @@
 const isMobile = useIsMobile();
 const globalDbcData = useState('globalDbcData', () => ({ messages: {} })); // Initialize globalDbcData
 const isConnected = useState('isConnected', () => false);
+const ports = useState('ports', () => []);
+const output = useState('output', () => []);
+
+onMounted(async () => {
+  try {
+    ports.value = await navigator.serial.getPorts();
+    printToOutput(`Successfully found COM ports: ${ports.value.length}`);
+  } catch (err) {
+    console.error('Error checking port connection:', err);
+    printToOutput(`Error: ${err.message}`);
+  }
+});
 </script>
 
 <style scoped lang="scss">

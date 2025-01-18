@@ -4,17 +4,16 @@
     <ul>
       <li>
         Install in Arduino IDE library:
-        <strong
-          ><a
+        <strong>
+          <a
             class="color-primary"
             href="https://docs.arduino.cc/libraries/can/?_gl=1*hvr2a4*_up*MQ..*_ga*MjAxMTQ1MjQ3Ny4xNzM3MDM4NTU3*_ga_NEXN8H46L5*MTczNzAzODU1NC4xLjAuMTczNzAzODU1NC4wLjAuMTU3NDIxOTIwNA.."
             >CAN by Sandeep Mistry v0.3.1</a
-          > </strong
-        ><br />
+          >
+        </strong>
+        <br />
       </li>
-      <li>
-        Go to folder <span style="font-style: italic">libraries/CAN/src/</span>
-      </li>
+      <li>Go to folder <span class="italic">libraries/CAN/src/</span></li>
       <li>
         open file MCP2515.h and change the clock frequency to the clock on your
         MCP2515 board
@@ -23,49 +22,93 @@
 
     <div class="code-block">
       <pre class="language-javascript">
-          <code ref="codeElement">
+        <code ref="defaultCodeRef">
 #define MCP2515_DEFAULT_CLOCK_FREQUENCY 8e6</code>
-        </pre>
+      </pre>
     </div>
+
     <p>Then upload this code to Arduino or other device:</p>
     <SelectorTwo @change="setCodeType" one="Read" two="Write" />
-    <div v-if="codeType == 'read'">
+
+    <div v-if="codeType === 'read'">
       <h3>Read data:</h3>
       <div class="code-block">
         <pre class="language-javascript">
-            <code ref="codeElement">{{ code }}</code>
-          </pre>
+          <code ref="readCodeRef">{{ code }}</code>
+        </pre>
       </div>
     </div>
-    <div v-if="codeType == 'write'">
+
+    <div v-if="codeType === 'write'">
       <h3>Send data:</h3>
       <div class="code-block">
         <pre class="language-javascript">
-            <code ref="codeElement">{{ codeSend }}</code>
-          </pre>
+          <code ref="writeCodeRef">{{ codeSend }}</code>
+        </pre>
       </div>
     </div>
   </div>
 </template>
-
 <script setup>
 const props = defineProps({
   language: {
     type: String,
-    default: 'javascript', // Default language
+    default: 'javascript',
   },
 });
 
 const codeType = ref('read');
+const defaultCodeRef = ref(null);
+const readCodeRef = ref(null);
+const writeCodeRef = ref(null);
 
+const { $prism } = useNuxtApp();
+
+// Handle code type toggle
 const setCodeType = (type) => {
-  if (type == 'item-one') {
-    codeType.value = 'read';
+  codeType.value = type === 'item-one' ? 'read' : 'write';
+  // Allow DOM to update before highlighting
+  nextTick(() => {
+    highlightAllCode();
+  });
+};
+
+// Highlight all visible code blocks
+const highlightAllCode = () => {
+  if (defaultCodeRef.value) {
+    $prism.highlightElement(defaultCodeRef.value);
   }
-  if (type == 'item-two') {
-    codeType.value = 'write';
+
+  if (codeType.value === 'read' && readCodeRef.value) {
+    $prism.highlightElement(readCodeRef.value);
+  }
+
+  if (codeType.value === 'write' && writeCodeRef.value) {
+    $prism.highlightElement(writeCodeRef.value);
   }
 };
+
+// Initial highlight on mount
+onMounted(() => {
+  highlightAllCode();
+});
+
+// Watch for changes in code props
+watch([() => props.code, () => props.codeSend], () => {
+  nextTick(() => {
+    highlightAllCode();
+  });
+});
+
+// Watch for changes in code type
+watch(
+  () => codeType.value,
+  () => {
+    nextTick(() => {
+      highlightAllCode();
+    });
+  }
+);
 
 const code = `
 #include <CAN.h> // Include the CAN library to enable communication on the CAN bus
@@ -183,28 +226,6 @@ void loop() {
   }
 }
 `;
-
-const codeElement = ref(null);
-
-// Access PrismJS from the Nuxt app
-const { $prism } = useNuxtApp();
-
-onMounted(() => {
-  highlightCode();
-});
-
-watch(
-  () => props.code,
-  () => {
-    highlightCode();
-  }
-);
-
-function highlightCode() {
-  if (codeElement.value) {
-    $prism.highlightElement(codeElement.value);
-  }
-}
 </script>
 
 <style scoped>

@@ -1,7 +1,7 @@
 <template>
   <div>
     <div>
-      <InfoPanel>Please select correct DBC file in the sidebar!</InfoPanel>
+      <InfoPanel>Please remember to select DBC file in the sidebar!</InfoPanel>
       <div class="dbc-wrapper">
         <div>
           <div class="can-input">

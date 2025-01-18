@@ -20,6 +20,7 @@ const isConnected = useState('isConnected');
 <style lang="scss" scoped>
 h4 {
   margin: 0;
+  font-size: 20px;
 }
 
 .port-status {
