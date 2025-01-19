@@ -44,8 +44,9 @@ const connectToArduino = async () => {
       buffer = lines.pop();
 
       for (const line of lines) {
-        // TODO need to seend data and just overwrite same ID
-        currentOutput.value = line.trim();
+        requestAnimationFrame(() => {
+          currentOutput.value = line.trim();
+        });
       }
     }
   } catch (err) {
