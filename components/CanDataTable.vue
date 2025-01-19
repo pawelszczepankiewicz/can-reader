@@ -42,25 +42,35 @@
             <td>{{ data.ide }}</td>
             <td>{{ data.dataArray.join(' ') }}</td>
             <td>
-              <span v-if="!computedDecodedMessages[data.id]?.id">
-                {{ computedDecodedMessages[data.id] }}
-              </span>
-              <span v-else class="decoded-message">
-                <span>Hover to see</span>
-                <Icon name="material-symbols:info" size="1em" />
-                <span class="decoded-message-hover">
-                  <p class="color-primary">
-                    ID: {{ computedDecodedMessages[data.id].id }} -
-                    {{ computedDecodedMessages[data.id].name }}
-                  </p>
-                  <p
-                    v-for="(signal, key) in computedDecodedMessages[data.id]
-                      .signals"
+              <div class="decoded-message" @click="showDecodedMessage(data.id)">
+                Start decoding this message<Icon
+                  name="material-symbols:info"
+                  size="1em"
+                />
+                <div
+                  v-if="showDecodedMessageId === data.id"
+                  class="decoded-message-hover"
+                >
+                  <div v-if="computedDecodedMessages[data.id].id">
+                    <p class="decoded-message-hover-title color-primary">
+                      ID: {{ computedDecodedMessages[data.id].id }} -
+                      {{ computedDecodedMessages[data.id].name }}
+                    </p>
+                    <p
+                      v-for="(signal, key) in computedDecodedMessages[data.id]
+                        .signals"
+                    >
+                      {{ key }}: {{ signal }}
+                    </p>
+                  </div>
+                  <div v-else>No translation found!</div>
+                  <span
+                    class="decoded-message-hover-close"
+                    @click.stop="showDecodedMessage(null)"
+                    >Close</span
                   >
-                    {{ key }}: {{ signal }}
-                  </p>
-                </span>
-              </span>
+                </div>
+              </div>
             </td>
             <td class="status">
               <div class="status-container">
@@ -101,6 +111,15 @@ const currentOutput = useState('currentOutput');
 const decodedData = ref({});
 const idMakrkedAsRead = ref([]);
 const excludedIds = ref([]);
+const showDecodedMessageId = ref(null);
+
+const showDecodedMessage = (id) => {
+  if (showDecodedMessageId.value === id) {
+    showDecodedMessageId.value = null;
+  } else {
+    showDecodedMessageId.value = id;
+  }
+};
 
 const excludeId = (id) => {
   if (excludedIds.value.includes(id)) {
@@ -134,7 +153,6 @@ const clearTable = () => {
   excludedIds.value = [];
 };
 
-// TO MUCH PERFORMANCE HIT
 const computedDecodedMessages = computed(() => {
   if (!decodedData.value) return {};
 
@@ -253,17 +271,15 @@ watch(globalDbcData, () => {}, { deep: true });
 
   &:hover {
     color: var(--color-primary);
-    .decoded-message-hover {
-      display: block;
-    }
   }
 
   &-hover {
-    display: none;
+    display: block;
     position: absolute;
-    bottom: 30px;
-    left: 50%;
-    width: 300px;
+    bottom: 25px;
+    left: 36%;
+    width: 100%;
+    z-index: 2;
 
     background-color: var(--bg-color-medium);
     border: 1px solid var(--bg-color-light);
@@ -274,6 +290,22 @@ watch(globalDbcData, () => {}, { deep: true });
 
     p {
       margin: 0;
+    }
+
+    &-title {
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    &-close {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      cursor: pointer;
+      color: var(--color-danger);
+      border: 1px solid var(--color-danger);
+      border-radius: 5px;
+      padding: 1px 5px;
     }
   }
 }

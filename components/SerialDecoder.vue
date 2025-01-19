@@ -15,7 +15,10 @@
       </div>
     </div>
     <ClientOnly>
-      <button @click="toggleSampleData">
+      <button
+        :class="{ 'bg-color-danger': isSampleDataRunning }"
+        @click="toggleSampleData"
+      >
         {{ isSampleDataRunning ? 'Stop Sample Data' : 'Start Sample Data' }}
       </button>
       <CanDataTable />
@@ -99,5 +102,9 @@ const stopSampleData = () => {
 .serial-connection {
   display: flex;
   gap: 30px;
+}
+
+.bg-color-danger {
+  background-color: var(--color-danger);
 }
 </style>
