@@ -1,6 +1,7 @@
 <template>
   <div class="can-decoder">
     <h1>CAN Bus Data Table</h1>
+    <SerialWorker />
     <div class="excluded">
       <h3>Excluded IDs:</h3>
       <p class="excluded-list" v-if="excludedIds.length">
@@ -105,8 +106,12 @@
 </template>
 
 <script setup>
+import SerialWorker from './SerialWorker.vue';
+
 const globalDbcData = useState('globalDbcData');
-const currentOutput = useState('currentOutput');
+// const currentOutput = useState('currentOutput');
+
+const { currentOutput } = useSerialWorker();
 
 const decodedData = ref({});
 const idMakrkedAsRead = ref([]);
