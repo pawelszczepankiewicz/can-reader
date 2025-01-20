@@ -61,7 +61,6 @@ export const useSerialWorker = () => {
         if (done) break;
 
         const decodedData = decoder.decode(value);
-        console.log('Received raw data:', decodedData); // Debug log
 
         buffer += decodedData;
         let lines = buffer.split('\r\n');
