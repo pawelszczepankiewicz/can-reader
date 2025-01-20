@@ -25,10 +25,10 @@
       <table class="can-table">
         <thead>
           <tr>
-            <th style="width: 100px">ID Hex</th>
-            <th style="width: 100px">ID Decimal</th>
-            <th style="width: 50px">RTR</th>
-            <th style="width: 50px">IDE</th>
+            <th style="width: 50px">ID Hex</th>
+            <th style="width: 50px">ID Decimal</th>
+            <th style="width: 30px">RTR</th>
+            <th style="width: 30px">IDE</th>
             <th style="width: 200px">Data Hex</th>
             <th>Parsed with DBC file</th>
             <th style="width: 200px">Status</th>
@@ -50,10 +50,7 @@
             <td>{{ data.dataArray.join(' ') }}</td>
             <td>
               <div class="decoded-message" @click="showDecodedMessage(data.id)">
-                Start decoding this message<Icon
-                  name="material-symbols:info"
-                  size="1em"
-                />
+                Decode<Icon name="material-symbols:info" size="1em" />
                 <div
                   v-if="showDecodedMessageId === data.id"
                   class="decoded-message-hover"
@@ -74,8 +71,8 @@
                   <span
                     class="decoded-message-hover-close"
                     @click.stop="showDecodedMessage(null)"
-                    >Close</span
-                  >
+                    ><Icon name="material-symbols:close" size="1em"
+                  /></span>
                 </div>
               </div>
             </td>
@@ -113,10 +110,9 @@
 
 <script setup>
 const globalDbcData = useState('globalDbcData');
-// const currentOutput = useState('currentOutput');
+const currentOutput = useState('currentOutput');
 
-const { currentOutput, isConnected, error, connectToArduino, disconnect } =
-  useSerialWorker();
+const { isConnected, error, connectToArduino, disconnect } = useSerialWorker();
 
 const decodedData = ref({});
 const idMakrkedAsRead = ref([]);
@@ -289,6 +285,7 @@ watch(globalDbcData, () => {}, { deep: true });
     bottom: 25px;
     left: 36%;
     width: 100%;
+    min-width: 250px;
     z-index: 2;
 
     background-color: var(--bg-color-medium);
@@ -311,11 +308,12 @@ watch(globalDbcData, () => {}, { deep: true });
       position: absolute;
       top: 8px;
       right: 10px;
+      height: 16px;
       cursor: pointer;
       color: var(--color-danger);
       border: 1px solid var(--color-danger);
       border-radius: 5px;
-      padding: 1px 5px;
+      padding: 0 0 0 0;
     }
   }
 }
