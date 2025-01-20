@@ -44,9 +44,7 @@ const connectToArduino = async () => {
       buffer = lines.pop();
 
       for (const line of lines) {
-        requestAnimationFrame(() => {
-          currentOutput.value = line.trim();
-        });
+        currentOutput.value = line.trim();
       }
     }
   } catch (err) {
