@@ -2,7 +2,9 @@
   <div class="serial-decoder">
     <div class="serial-connection">
       <div>
-        <ToggleSerialConnection />
+        <ClientOnly>
+          <ToggleSerialConnection />
+        </ClientOnly>
         <NumberOfPorts />
         <PortConnectionStatus />
         <AvailablePorts />
