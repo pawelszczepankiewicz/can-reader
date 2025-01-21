@@ -1,5 +1,5 @@
 <template>
-  <button @click="toggleConnection" :disabled="isSerialConnected === null">
+  <button @click="toggleConnection" :disabled="isSampleDataRunning">
     <Icon name="hugeicons:connect" size="1.5em" />{{
       isSerialConnected
         ? 'Disconnect from Serial Port'
@@ -15,6 +15,7 @@ const {
   disconnect,
 } = useSerialWorker();
 
+const isSampleDataRunning = useState('isSampleDataRunning');
 const isConnected = useState('isConnected');
 
 isConnected.value = isSerialConnected;

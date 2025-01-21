@@ -52,6 +52,7 @@ export const useSerialWorker = () => {
           if (done) break;
 
           const decodedData = decoder.decode(value);
+
           buffer += decodedData;
           let lines = buffer.split('\r\n');
           buffer = lines.pop();

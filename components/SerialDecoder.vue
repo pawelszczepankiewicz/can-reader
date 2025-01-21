@@ -20,25 +20,28 @@
       <button
         :class="{ 'bg-color-danger': isSampleDataRunning }"
         @click="toggleSampleData"
+        :disabled="isConnected"
       >
         {{ isSampleDataRunning ? 'Stop Sample Data' : 'Start Sample Data' }}
       </button>
-      <CanDataTable />
+      <CanDataTable :testOutput="testOutput" />
     </ClientOnly>
   </div>
 </template>
 
 <script setup>
 import rawTestCanData from '~/data/sample-raw-can-data.js';
-const testData = computed(() => rawTestCanData);
 const output = useState('output');
 const isSampleDataRunning = useState('isSampleDataRunning');
 const isConnected = useState('isConnected');
-const currentOutput = useState('currentOutput');
+
+const testOutput = ref('');
+
+const testData = computed(() => rawTestCanData);
 
 const toggleSampleData = () => {
   if (isConnected.value) {
-    output.value = 'Close Serial Connection to use Sample Data';
+    printToOutput('Close Serial Connection to use Sample Data');
     return;
   }
 
@@ -58,7 +61,7 @@ const startSampleData = () => {
   intervalId.value = simulateCanData(
     testData.value,
     (data) => {
-      currentOutput.value = data;
+      testOutput.value = data;
     },
     10
   );

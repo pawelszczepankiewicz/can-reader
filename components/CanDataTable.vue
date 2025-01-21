@@ -102,6 +102,12 @@
 </template>
 
 <script setup>
+const props = defineProps({
+  testOutput: {
+    type: String,
+  },
+});
+
 const globalDbcData = useState('globalDbcData');
 
 const { currentOutput, isConnected, error, connectToArduino, disconnect } =
@@ -171,6 +177,19 @@ const computedDecodedMessages = computed(() => {
 
 watch(
   () => currentOutput.value,
+  (newRawData) => {
+    if (!newRawData || newRawData.length === 0) {
+      return;
+    }
+
+    const parsedData = parseRawCanData(newRawData);
+    updateDecodedData(parsedData);
+  },
+  { immediate: true, deep: true }
+);
+
+watch(
+  () => props.testOutput,
   (newRawData) => {
     if (!newRawData || newRawData.length === 0) {
       return;
@@ -279,6 +298,7 @@ watch(globalDbcData, () => {}, { deep: true });
     left: 36%;
     width: 100%;
     min-width: 250px;
+    max-width: 350px;
     z-index: 2;
 
     background-color: var(--bg-color-medium);
