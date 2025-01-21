@@ -1,38 +1,26 @@
-self.onmessage = async function (e) {
-  console.log('Worker received:', e.data); // Debug log
-  if (e.data.type === 'data') {
-    const data = e.data.value;
-    console.log('Worker processing:', data); // Debug log
-    self.postMessage({
-      type: 'data',
-      value: data.trim(),
-    });
-  }
-};
+import { ref, onUnmounted } from 'vue';
 
-// composables/useSerialWorker.ts
+const worker = ref<Worker | null>(null);
+const currentOutput = ref<string>('');
+const isConnected = ref(false);
+const error = ref<string | null>(null);
+let port: any = null;
+let reader: any = null;
+
 export const useSerialWorker = () => {
-  const worker = ref<Worker | null>(null);
-  const currentOutput = ref<string>('');
-  const isConnected = ref(false);
-  const error = ref<string | null>(null);
-  let port: any = null;
-  let reader: any = null;
-
   const initializeWorker = () => {
-    if (process.client) {
+    if (process.client && !worker.value) {
       worker.value = new Worker('/serialWorker.js');
 
       worker.value.onmessage = (e) => {
-        console.log('Main thread received:', e.data); // Debug log
+        console.log('Main thread received:', e.data);
         if (e.data.type === 'data') {
           currentOutput.value = e.data.value;
-          console.log('Updated currentOutput:', currentOutput.value); // Debug log
         }
       };
 
       worker.value.onerror = (e) => {
-        console.error('Worker error:', e); // Debug log
+        console.error('Worker error:', e);
         error.value = e.message;
         isConnected.value = false;
       };
@@ -45,37 +33,41 @@ export const useSerialWorker = () => {
         initializeWorker();
       }
 
-      port = await navigator.serial.requestPort();
-      await port.open({ baudRate: 250000 });
-      isConnected.value = true;
-      error.value = null;
+      if (!port) {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 250000 });
+        isConnected.value = true;
+        error.value = null;
 
-      const decoder = new TextDecoder('utf-8');
-      let buffer = '';
-      reader = port.readable.getReader();
+        printToOutput('Connected, waiting for data.');
 
-      console.log('Starting read loop'); // Debug log
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+        reader = port.readable.getReader();
 
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
+        console.log('Starting read loop.');
 
-        const decodedData = decoder.decode(value);
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
 
-        buffer += decodedData;
-        let lines = buffer.split('\r\n');
-        buffer = lines.pop();
+          const decodedData = decoder.decode(value);
+          buffer += decodedData;
+          let lines = buffer.split('\r\n');
+          buffer = lines.pop();
 
-        for (const line of lines) {
-          console.log('Sending to worker:', line); // Debug log
-          worker.value?.postMessage({
-            type: 'data',
-            value: line,
-          });
+          for (const line of lines) {
+            // console.log('Sending to worker:', line);
+            worker.value?.postMessage({
+              type: 'data',
+              value: line,
+            });
+          }
         }
       }
     } catch (err: any) {
-      console.error('Connection error:', err); // Debug log
+      console.error('Connection error:', err);
+      printToOutput(`Error: ${err.message}`);
       error.value = err.message;
       isConnected.value = false;
     }
@@ -91,6 +83,7 @@ export const useSerialWorker = () => {
       port = null;
     }
     isConnected.value = false;
+    printToOutput('Disconnected from device.');
   };
 
   onUnmounted(() => {
