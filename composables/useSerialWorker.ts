@@ -4,7 +4,7 @@ const worker = ref<Worker | null>(null);
 const currentOutput = ref<string>('');
 const isConnected = ref(false);
 const error = ref<string | null>(null);
-let port: any = null;
+const port = ref<SerialPort | null>(null); // Use ref to keep reactivity
 let reader: any = null;
 
 export const useSerialWorker = () => {
@@ -33,9 +33,10 @@ export const useSerialWorker = () => {
         initializeWorker();
       }
 
-      if (!port) {
-        port = await navigator.serial.requestPort();
-        await port.open({ baudRate: 250000 });
+      if (!port.value) {
+        // Use .value since it's a ref
+        port.value = await navigator.serial.requestPort();
+        await port.value.open({ baudRate: 250000 });
         isConnected.value = true;
         error.value = null;
 
@@ -43,7 +44,7 @@ export const useSerialWorker = () => {
 
         const decoder = new TextDecoder('utf-8');
         let buffer = '';
-        reader = port.readable.getReader();
+        reader = port.value.readable.getReader();
 
         console.log('Starting read loop.');
 
@@ -58,7 +59,6 @@ export const useSerialWorker = () => {
           buffer = lines.pop();
 
           for (const line of lines) {
-            // console.log('Sending to worker:', line);
             worker.value?.postMessage({
               type: 'data',
               value: line,
@@ -79,9 +79,9 @@ export const useSerialWorker = () => {
       await reader.cancel();
       reader = null;
     }
-    if (port) {
-      await port.close();
-      port = null;
+    if (port.value) {
+      await port.value.close();
+      port.value = null;
     }
     isConnected.value = false;
     printToOutput('Disconnected from device.');
@@ -101,5 +101,6 @@ export const useSerialWorker = () => {
     error,
     connectToArduino,
     disconnect,
+    port, // Now `port` is a ref and will be reactive
   };
 };

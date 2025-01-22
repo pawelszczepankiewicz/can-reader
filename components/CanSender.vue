@@ -1,6 +1,8 @@
 <template>
   <div class="can-sender">
     <PortConnectionStatus />
+    <ToggleSerialConnection />
+
     <label for="can-input">Enter CAN Data:</label>
     <input
       id="can-input"
@@ -8,38 +10,52 @@
       type="text"
       placeholder="092,0,0,19,44,11,94,0B,B8,15,7C"
     />
+
     <button @click="sendCanData" :disabled="!isConnected">Send</button>
+
+    <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { useSerialWorker } from '@/composables/useSerialWorker';
 
+const { port } = useSerialWorker();
 const isConnected = useState('isConnected');
 
 const canData = ref('092,0,0,19,44,11,94,0B,B8,15,7C');
+const errorMessage = ref('');
+
+const canDataValid = computed(() => validateCanString(canData.value));
 
 const sendCanData = async () => {
-  if (!canData.value) {
-    alert('Please enter CAN data.');
+  if (!canDataValid.value) {
+    errorMessage.value = 'Invalid CAN data format!';
     return;
   }
 
-  // Validate format (ID, RTR, IDE, DataBytes)
-  const canRegex = /^[0-9A-Fa-f]+,\d,\d(,[0-9A-Fa-f]{1,2})+$/;
-  if (!canRegex.test(canData.value)) {
-    alert('Invalid CAN data format!');
+  if (!port.value) {
+    errorMessage.value = 'Port not connected!';
     return;
   }
+
+  let writer; // ✅ Define writer here to be accessible in finally block
 
   try {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(canData.value + '\n'); // Ensure newline termination
-    await navigator.serial.outputStream.getWriter().write(data);
-    alert('CAN packet sent!');
+    errorMessage.value = '';
+    writer = port.value.writable?.getWriter();
+    if (!writer) {
+      errorMessage.value = 'Serial port is not open. Please connect first.';
+      return;
+    }
+
+    await writer.write(new TextEncoder().encode(canData.value + '\n'));
+    console.log('Sent data:', canData.value);
   } catch (error) {
+    errorMessage.value = error.message;
     console.error('Error sending CAN data:', error);
-    alert('Failed to send CAN packet.');
+  } finally {
+    writer?.releaseLock(); // ✅ No more "writer is not defined" error
   }
 };
 </script>
@@ -49,5 +65,9 @@ const sendCanData = async () => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.error {
+  margin: 20px 0 0 0;
 }
 </style>
