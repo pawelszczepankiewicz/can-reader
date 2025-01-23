@@ -110,8 +110,7 @@ const props = defineProps({
 
 const globalDbcData = useState('globalDbcData');
 
-const { currentOutput, isConnected, error, connectToArduino, disconnect } =
-  useSerialWorker();
+const { currentOutput } = useSerialWorker();
 
 const decodedData = ref({});
 const idMakrkedAsRead = ref([]);

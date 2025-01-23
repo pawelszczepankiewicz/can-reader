@@ -27,4 +27,13 @@ const toggleConnection = async () => {
     await connectToArduino();
   }
 };
+
+// Clean up before navigating away from this route
+onBeforeRouteLeave(async (to, from, next) => {
+  await disconnect(); // Ensure disconnection before leaving the route
+  next();
+});
+
+// Ensure disconnection if the component is unmounted
+onUnmounted(async () => await disconnect());
 </script>

@@ -1,7 +1,7 @@
 <template>
   <section class="main">
     <h1 class="main-title">Send CAN data to car</h1>
-    <h2 class="color-primary">In pogress!</h2>
+    <h2 class="color-primary">Use at your own risk, can damage your car!</h2>
     <CanSender />
   </section>
 </template>
