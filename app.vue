@@ -16,11 +16,12 @@
 
 <script setup lang="ts">
 const isMobile = useIsMobile();
-const globalDbcData = useState('globalDbcData', () => ({ messages: {} })); // Initialize globalDbcData
+const globalDbcData = useState('globalDbcData', () => ({ messages: {} }));
 const isConnected = useState('isConnected', () => false);
 const ports = useState('ports', () => []);
 const output = useState('output', () => []);
 const isSampleDataRunning = useState('isSampleDataRunning', () => false);
+const savedCanMessages = useState('savedCanMessages', () => []);
 
 onMounted(async () => {
   try {

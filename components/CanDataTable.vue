@@ -40,7 +40,10 @@
             <td>{{ hexToDecimal(data.id) }}</td>
             <td>{{ data.rtr }}</td>
             <td>{{ data.ide }}</td>
-            <td>{{ data.dataArray.join(' ') }}</td>
+            <td>
+              {{ data.dataArray.join(' ') }}
+              <span @click="saveMessage(data)">Save</span>
+            </td>
             <td>
               <div class="decoded-message" @click="showDecodedMessage(data.id)">
                 Decode<Icon name="material-symbols:info" size="1em" />
@@ -109,6 +112,7 @@ const props = defineProps({
 });
 
 const globalDbcData = useState('globalDbcData');
+const savedCanMessages = useState('savedCanMessages');
 
 const { currentOutput } = useSerialWorker();
 
@@ -116,6 +120,10 @@ const decodedData = ref({});
 const idMakrkedAsRead = ref([]);
 const excludedIds = ref([]);
 const showDecodedMessageId = ref(null);
+
+const saveMessage = (data) => {
+  savedCanMessages.value.push(data);
+};
 
 const showDecodedMessage = (id) => {
   if (showDecodedMessageId.value === id) {

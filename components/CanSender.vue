@@ -14,6 +14,8 @@
     <button @click="sendCanData" :disabled="!isConnected">Send</button>
 
     <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+    <SavedCanMessages @chooseMessage="setMessageFromSaved" />
+    <CanObdTable />
   </div>
 </template>
 
@@ -27,6 +29,10 @@ const canData = ref('092,0,0,19,44,11,94,0B,B8,15,7C');
 const errorMessage = ref('');
 
 const canDataValid = computed(() => validateCanString(canData.value));
+
+const setMessageFromSaved = (message) => {
+  canData.value = `${message.id},${message.rtr},${message.ide},${message.dataArray.join(',')}`;
+};
 
 const sendCanData = async () => {
   if (!canDataValid.value) {
