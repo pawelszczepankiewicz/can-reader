@@ -1,5 +1,6 @@
 <template>
   <div class="dbc-select">
+    <Loader v-if="isLoading" :loading="isLoading" />
     <label for="dbcFile">Select DBC File:</label>
     <select id="dbcFile" v-model="selectedDBCFile" @change="loadDBCFile">
       <option v-for="file in dbcFiles" :key="file" :value="file">
@@ -15,10 +16,12 @@ const dbcFiles = ref([]); // List of available DBC files
 const selectedDBCFile = ref(''); // Currently selected file
 const globalDbcData = useState('globalDbcData');
 const dbcData = reactive({ messages: {} });
+const isLoading = ref(false);
 
 // Fetch list of DBC files on component mount
 onMounted(async () => {
   try {
+    isLoading.value = true;
     const response = await $fetch('/api/dbc');
     if (response.error) {
       console.error(response.error);
@@ -27,8 +30,10 @@ onMounted(async () => {
       selectedDBCFile.value = dbcFiles.value[16]; // Default to the first file
       loadDBCFile();
     }
+    isLoading.value = false;
   } catch (error) {
     console.error('Failed to fetch DBC files:', error);
+    isLoading.value = false;
   }
 });
 
@@ -37,6 +42,7 @@ const loadDBCFile = async () => {
   if (!selectedDBCFile.value) return;
 
   try {
+    isLoading.value = true;
     // Fetch the URL of the DBC file
     const response = await $fetch(`/api/dbc/${selectedDBCFile.value}`);
 
@@ -52,8 +58,11 @@ const loadDBCFile = async () => {
       // Now parse the DBC content
       parseDBC(fileContent);
     }
+
+    isLoading.value = false;
   } catch (error) {
     console.error(`Failed to load DBC file ${selectedDBCFile.value}:`, error);
+    isLoading.value = false;
   }
 };
 
@@ -111,6 +120,7 @@ const parseDBC = (content) => {
 }
 
 .dbc-select {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;

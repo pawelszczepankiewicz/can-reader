@@ -1,17 +1,5 @@
-@mixin for-ultra-small() {
-  @media (max-width: 280px) {
-    @content;
-  }
-}
-
-@mixin for-tablet() {
-  @media (min-width: 720px) {
-    @content;
-  }
-}
-
-@mixin for-desktop() {
-  @media (min-width: 1300px) {
+@mixin for-mobile() {
+  @media (max-width: 900px) {
     @content;
   }
 }

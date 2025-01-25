@@ -13,7 +13,7 @@
             <th style="width: 30px">Max</th>
             <th style="width: 30px">Units</th>
             <th>Formula Description</th>
-            <th style="width: 200px">Status</th>
+            <th style="width: 200px">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -26,7 +26,7 @@
             <td>{{ data.max }}</td>
             <td>{{ data.units }}</td>
             <td>{{ data.formulaDescription }}</td>
-            <td class="status"></td>
+            <td class="actions"></td>
           </tr>
         </tbody>
       </table>

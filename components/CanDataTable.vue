@@ -233,6 +233,7 @@ watch(globalDbcData, () => {}, { deep: true });
     margin: 0;
     display: flex;
     gap: 10px;
+    flex-wrap: wrap;
   }
 
   &-list-text {

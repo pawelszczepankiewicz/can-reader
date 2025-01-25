@@ -14,9 +14,14 @@
         :class="{ 'bg-color-danger': isSampleDataRunning }"
         @click="toggleSampleData"
         :disabled="isConnected"
+        style="margin-bottom: 20px"
       >
         {{ isSampleDataRunning ? 'Stop Sample Data' : 'Start Sample Data' }}
       </button>
+      <hr />
+      <h2 class="color-primary">Use at your own risk, can damage your car!</h2>
+      <CanSender />
+      <hr />
       <CanDataTable :testOutput="testOutput" />
     </ClientOnly>
   </div>
