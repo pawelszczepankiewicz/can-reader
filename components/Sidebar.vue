@@ -1,95 +1,131 @@
 <template>
-  <div class="sidebar">
-    <ul class="sidebar-list">
+  <div :class="['sidebar', { collapsed }]">
+    <ul class="sidebar-list" :class="{ collapsed }">
       <li
-        @click="$router.push('/').catch(() => {})"
-        :class="{ active: $route.path === '/' }"
+        v-for="item in menuItems"
+        :key="item.path"
+        @click="$router.push(item.path).catch(() => {})"
+        :class="{ active: $route.path === item.path }"
       >
-        <Icon name="mdi:cable-data" size="2em" /><span>CAN Decoder</span>
+        <Icon class="icon" :name="item.icon" size="2em" />
+        <span class="label" :class="{ collapsed }">{{ item.label }}</span>
       </li>
-      <li
-        @click="$router.push('/cansend').catch(() => {})"
-        :class="{ active: $route.path === '/cansend' }"
-      >
-        <Icon name="lineicons:upload-1" size="2em" /><span>CAN Sender</span>
-      </li>
-      <li
-        @click="$router.push('/compatybility').catch(() => {})"
-        :class="{ active: $route.path === '/compatybility' }"
-      >
-        <Icon name="hugeicons:ai-browser" size="2em" /><span
-          >Compatybility table</span
-        >
-      </li>
-      <li
-        @click="$router.push('/how').catch(() => {})"
-        :class="{ active: $route.path === '/how' }"
-      >
-        <Icon name="stash:question" size="2em" /><span>How it works</span>
-      </li>
-      <li
-        @click="$router.push('/hardware').catch(() => {})"
-        :class="{ active: $route.path === '/hardware' }"
-      >
-        <Icon name="mage:chip" size="2em" /><span>Hardware</span>
-      </li>
-      <li
-        @click="$router.push('/code').catch(() => {})"
-        :class="{ active: $route.path === '/code' }"
-      >
-        <Icon name="ant-design:code-outlined" size="2em" /><span
-          >Arduino code</span
-        >
-      </li>
-      <li
-        @click="$router.push('/dbc').catch(() => {})"
-        :class="{ active: $route.path === '/dbc' }"
-      >
-        <Icon name="tabler:eye-code" size="2em" /><span>DBC Parser</span>
+      <li @click="toggleSidebar">
+        <Icon
+          name="icons8:chevron-left-round"
+          size="2em"
+          class="icon toggle-icon"
+          :class="{ rotated: collapsed }"
+        />
+        <span class="label" :class="{ collapsed }">Collapse menu</span>
       </li>
     </ul>
 
-    <DbcParserSelect class="dbc-parser-select" />
+    <DbcParserSelect
+      v-show="!collapsed"
+      class="dbc-parser-select"
+      :class="{ collapsed }"
+    />
   </div>
 </template>
+
+<script setup>
+const collapsed = ref(false);
+
+const menuItems = [
+  { path: '/', label: 'CAN Decoder', icon: 'mdi:cable-data' },
+  { path: '/cansend', label: 'CAN Sender', icon: 'lineicons:upload-1' },
+  {
+    path: '/compatybility',
+    label: 'Compatybility table',
+    icon: 'hugeicons:ai-browser',
+  },
+  { path: '/how', label: 'How it works', icon: 'stash:question' },
+  { path: '/hardware', label: 'Hardware', icon: 'mage:chip' },
+  { path: '/code', label: 'Arduino code', icon: 'ant-design:code-outlined' },
+  { path: '/dbc', label: 'DBC Parser', icon: 'tabler:eye-code' },
+];
+
+const toggleSidebar = () => {
+  collapsed.value = !collapsed.value;
+};
+</script>
 
 <style lang="scss" scoped>
 .sidebar {
   position: sticky;
   top: 10px;
-  min-width: 250px;
   background-color: var(--bg-color-medium);
   border: 1px solid var(--bg-color-light);
   border-radius: 10px;
   z-index: 100;
+  width: 250px;
+  transition: all 0.5s ease-in-out;
 
-  &-list {
-    list-style: none;
+  &.collapsed {
+    width: 80px;
+  }
+}
+
+.toggle-icon {
+  transition: transform 0.5s ease-in-out;
+
+  &.rotated {
+    transform: rotate(180deg);
+  }
+}
+
+.sidebar-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  margin: 0;
+  width: 230px;
+  transition: width 0.5s ease-in-out;
+
+  &.collapsed {
+    width: 55px;
+  }
+
+  li {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: 10px;
     padding: 10px;
-    margin: 0;
+    border: 1px solid var(--bg-color-light);
+    border-radius: 10px;
+    background-color: var(--bg-color-medium);
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
 
-    li {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px;
-      border: 1px solid var(--bg-color-light);
-      border-radius: 10px;
-      background-color: var(--bg-color-medium);
-      cursor: pointer;
+    .icon {
+      min-width: 34px;
+    }
 
-      &.active {
-        background-color: var(--bg-color-light);
-        color: var(--color-primary);
+    .label {
+      max-width: 150px;
+      opacity: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      display: inline-block;
+
+      &.collapsed {
+        transition: all 0.3s ease-in-out;
+        opacity: 0;
+        max-width: 0;
       }
+    }
 
-      &:hover {
-        background-color: var(--bg-color-light);
-        color: var(--color-primary);
-      }
+    &.active {
+      background-color: var(--bg-color-light);
+      color: var(--color-primary);
+    }
+
+    &:hover {
+      background-color: var(--bg-color-light);
+      color: var(--color-primary);
     }
   }
 }
