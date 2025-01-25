@@ -1,22 +1,15 @@
 <template>
   <div class="serial-decoder">
-    <div class="serial-connection">
-      <div>
-        <ClientOnly>
-          <ToggleSerialConnection />
-        </ClientOnly>
-        <NumberOfPorts />
-        <PortConnectionStatus />
-        <AvailablePorts />
-      </div>
-
-      <div class="output">
-        <p class="output-label">Output:</p>
-        <pre v-if="output.length > 0">{{ output.join('\n') }}</pre>
-        <p class="output-no-data" v-else>No data available.</p>
-      </div>
-    </div>
     <ClientOnly>
+      <div class="serial-connection">
+        <div>
+          <ToggleSerialConnection />
+          <NumberOfPorts />
+          <PortConnectionStatus />
+          <AvailablePorts />
+        </div>
+        <OutputBox />
+      </div>
       <button
         :class="{ 'bg-color-danger': isSampleDataRunning }"
         @click="toggleSampleData"
@@ -31,7 +24,7 @@
 
 <script setup>
 import rawTestCanData from '~/data/sample-raw-can-data.js';
-const output = useState('output');
+
 const isSampleDataRunning = useState('isSampleDataRunning');
 const isConnected = useState('isConnected');
 
@@ -82,28 +75,6 @@ const stopSampleData = () => {
 </script>
 
 <style lang="scss" scoped>
-.output {
-  background: var(--bg-color-medium);
-  border: 1px solid var(--bg-color-light);
-  padding: 15px;
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  flex-grow: 1;
-
-  &-label {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-  }
-
-  &-no-data {
-    margin-bottom: 0;
-    font-style: italic;
-  }
-}
-
 .serial-connection {
   display: flex;
   gap: 30px;

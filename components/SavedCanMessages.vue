@@ -1,28 +1,38 @@
 <template>
-  <table>
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>RTR</th>
-        <th>IDE</th>
-        <th>Data</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <!-- Loop over the storedCanMessages object -->
-      <tr v-for="(message, key) in savedCanMessages" :key="key">
-        <td>{{ message.id }}</td>
-        <td>{{ message.rtr }}</td>
-        <td>{{ message.ide }}</td>
-        <td>{{ message.dataArray.join(' ') }}</td>
-        <td>
-          <p @click="removeSavedMessage(key)">Remove</p>
-          <p @click="emitSavedMessage(message)">Emit saved</p>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <div>
+    <h2>Saved CAN messages</h2>
+    <table v-if="savedCanMessages.length">
+      <thead>
+        <tr>
+          <th style="width: 50px">ID</th>
+          <th style="width: 50px">RTR</th>
+          <th style="width: 50px">IDE</th>
+          <th>Data</th>
+          <th style="width: 150px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Loop over the storedCanMessages object -->
+        <tr v-for="(message, key) in savedCanMessages" :key="key">
+          <td>{{ message.id }}</td>
+          <td>{{ message.rtr }}</td>
+          <td>{{ message.ide }}</td>
+          <td>{{ message.dataArray.join(' ') }}</td>
+          <td class="actions">
+            <div class="actions-container">
+              <div class="actions-remove" @click="removeSavedMessage(key)">
+                Remove
+              </div>
+              <div class="actions-emit" @click="emitSavedMessage(message)">
+                Use data
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p v-else>No saved messages</p>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -39,3 +49,32 @@ const emitSavedMessage = (message) => {
   emit('chooseMessage', { id, rtr, ide, dataArray });
 };
 </script>
+
+<style lang="scss" scoped>
+.actions {
+  &-container {
+    display: flex;
+    gap: 5px;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  &-remove {
+    color: var(--color-danger);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &-emit {
+    color: var(--color-primary);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+</style>

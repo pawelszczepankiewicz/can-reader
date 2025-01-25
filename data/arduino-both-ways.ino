@@ -54,6 +54,15 @@ void sendPacketFromSerial(String input) {
     CAN.beginPacket(id, 8, rtr);
   }
 
+  // Log the CAN packet ID and other details before sending
+  Serial.print("Sending CAN Packet: ID = ");
+  Serial.print(id, HEX);
+  Serial.print(", RTR = ");
+  Serial.print(rtr);
+  Serial.print(", Extended = ");
+  Serial.print(extended ? "Yes" : "No");
+  Serial.print(", Data: ");
+
   // Parse Data Bytes
   int dataCount = 0;
   while ((token = strtok(NULL, ",")) != NULL && dataCount < 8) {
@@ -65,12 +74,21 @@ void sendPacketFromSerial(String input) {
     
     byte dataByte = strtol(token, NULL, 16);
     CAN.write(dataByte);
+
+    // Log the byte sent to CAN bus
+    Serial.print(dataByte, HEX);
+    Serial.print(" ");
+
     dataCount++;
   }
 
-  CAN.endPacket();
-  Serial.println("CAN Packet Sent:");
-  Serial.println(input);
+  if(!CAN.endPacket()) {
+      Serial.println("Ending packet failed!");
+      delay(1000);
+  } else {
+    Serial.println("CAN Packet Sent:");
+    Serial.println(input);
+  }
 }
 
 // Function to receive CAN packets

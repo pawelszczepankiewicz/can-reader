@@ -1,17 +1,20 @@
 <template>
   <div class="can-sender">
-    <PortConnectionStatus />
-    <ToggleSerialConnection />
-
-    <label for="can-input">Enter CAN Data:</label>
-    <input
-      id="can-input"
-      v-model="canData"
-      type="text"
-      placeholder="092,0,0,19,44,11,94,0B,B8,15,7C"
-    />
-
-    <button @click="sendCanData" :disabled="!isConnected">Send</button>
+    <div class="serial-connection">
+      <div class="serial-connection-container">
+        <ToggleSerialConnection />
+        <PortConnectionStatus />
+        <label for="can-input">Enter CAN Data:</label>
+        <input
+          id="can-input"
+          v-model="canData"
+          type="text"
+          placeholder="092,0,0,19,44,11,94,0B,B8,15,7C"
+        />
+        <button @click="sendCanData" :disabled="!isConnected">Send</button>
+      </div>
+      <OutputBox />
+    </div>
 
     <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
     <SavedCanMessages @chooseMessage="setMessageFromSaved" />
@@ -25,7 +28,8 @@ import { useSerialWorker } from '@/composables/useSerialWorker';
 const { port } = useSerialWorker();
 const isConnected = useState('isConnected');
 
-const canData = ref('092,0,0,19,44,11,94,0B,B8,15,7C');
+// const canData = ref('092,0,0,19,44,11,94,0B,B8,15,7C');
+const canData = ref('2D8,0,0,3,E8,2A,10');
 const errorMessage = ref('');
 
 const canDataValid = computed(() => validateCanString(canData.value));
@@ -66,7 +70,18 @@ const sendCanData = async () => {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+.serial-connection {
+  display: flex;
+  gap: 30px;
+
+  &-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
 .can-sender {
   display: flex;
   flex-direction: column;

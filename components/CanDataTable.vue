@@ -15,7 +15,7 @@
     </div>
 
     <div class="table-wrapper">
-      <table class="can-table">
+      <table v-if="!(Object.keys(decodedData).length === 0)" class="can-table">
         <thead>
           <tr>
             <th style="width: 50px">ID Hex</th>
@@ -24,7 +24,7 @@
             <th style="width: 30px">IDE</th>
             <th style="width: 200px">Data Hex</th>
             <th>Parsed with DBC file</th>
-            <th style="width: 200px">Status</th>
+            <th style="width: 250px">Status</th>
           </tr>
         </thead>
         <tbody>
@@ -42,7 +42,6 @@
             <td>{{ data.ide }}</td>
             <td>
               {{ data.dataArray.join(' ') }}
-              <span @click="saveMessage(data)">Save</span>
             </td>
             <td>
               <div class="decoded-message" @click="showDecodedMessage(data.id)">
@@ -85,12 +84,15 @@
                   />
                   <label for="checkbox">Mark read</label>
                 </div>
-                <p class="status-exclude">
+                <div class="status-exclude">
                   <span class="status-icon" @click="excludeId(data.id)">
                     <Icon name="material-symbols:close" size="1em" />
                   </span>
                   <span>Exclude</span>
-                </p>
+                </div>
+                <div class="status-save" @click="saveMessage(data)">
+                  <span>Save</span>
+                </div>
               </div>
             </td>
           </tr>
@@ -282,6 +284,15 @@ watch(globalDbcData, () => {}, { deep: true });
     border-radius: 5px;
     padding: 0;
     cursor: pointer;
+  }
+
+  &-save {
+    color: var(--color-primary);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 
