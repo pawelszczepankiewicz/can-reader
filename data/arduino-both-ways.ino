@@ -48,47 +48,50 @@ void sendPacketFromSerial(String input) {
     return;
   }
 
-  // Start CAN packet
-  if (extended) {
-    CAN.beginExtendedPacket(id, 8, rtr);
-  } else {
-    CAN.beginPacket(id, 8, rtr);
-  }
-
-  // Log the CAN packet ID and other details before sending
-  Serial.print("Sending CAN Packet: ID = ");
-  Serial.print(id, HEX);
-  Serial.print(", RTR = ");
-  Serial.print(rtr);
-  Serial.print(", Extended = ");
-  Serial.print(extended ? "Yes" : "No");
-  Serial.print(", Data: ");
+  // Prepare to send CAN packet
+  byte dataBytes[8];  // Buffer for data
+  int dataCount = 0;
 
   // Parse Data Bytes
-  int dataCount = 0;
   while ((token = strtok(NULL, ",")) != NULL && dataCount < 8) {
     if (strlen(token) > 2) {  // Ensure it's a valid byte (max 2 hex chars)
       Serial.println("ERROR: Invalid data byte format!");
-      CAN.endPacket();
       return;
     }
-
-    byte dataByte = strtol(token, NULL, 16);
-    CAN.write(dataByte);
-
-    // Log the byte sent to CAN bus
-    Serial.print(dataByte, HEX);
-    Serial.print(" ");
-
-    dataCount++;
+    dataBytes[dataCount++] = strtol(token, NULL, 16);
   }
+
+  // Start CAN packet with correct DLC
+  if (extended) {
+    CAN.beginExtendedPacket(id, dataCount, rtr);
+  } else {
+    CAN.beginPacket(id, dataCount, rtr);
+  }
+
+  // Send data bytes if it's NOT an RTR frame
+  if (!rtr) {
+    for (int i = 0; i < dataCount; i++) {
+      CAN.write(dataBytes[i]);
+    }
+  }
+
+  Serial.print("CAN Packet: ");
+  Serial.print(id);
+  Serial.print(",");
+  Serial.print(dataCount);
+  Serial.print(",");
+  Serial.print(rtr);
+  Serial.print(",");
+  for (int i = 0; i < dataCount; i++) {
+    Serial.print(dataBytes[i]);
+    Serial.print(",");
+  }
+  Serial.println("end");
 
   if (!CAN.endPacket()) {
     Serial.println("Ending packet failed!");
-    delay(1000);
   } else {
-    Serial.println("CAN Packet Sent:");
-    Serial.println(input);
+    Serial.println("Send packet!");
   }
 }
 
@@ -129,10 +132,6 @@ void loop() {
   // Handle Serial input for sending CAN packets
   if (Serial.available()) {
     String input = Serial.readStringUntil('\n');  // Read full command from Serial
-
-    for (int i = 0; i < 5; i++) {
-      sendPacketFromSerial(input);
-      delay(50);  // Experiment with different delay values (e.g., 10ms, 50ms, 100ms)
-    }
+    sendPacketFromSerial(input);
   }
 }

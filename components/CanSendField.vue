@@ -16,7 +16,7 @@ import { useSerialWorker } from '@/composables/useSerialWorker';
 const props = defineProps({
   canRaw: {
     type: String,
-    default: '2D8,0,0,3,E8,2A,10',
+    default: '',
   },
 });
 
@@ -26,7 +26,15 @@ const { port } = useSerialWorker();
 
 const errorMessage = ref('');
 
-const canData = computed(() => props.canRaw);
+const canData = ref('2D8,0,0,3,E8,2A,10');
+
+watch(
+  () => props.canRaw,
+  () => {
+    canData.value = props.canRaw;
+  },
+  { immediate: true }
+);
 
 const sendCanData = async () => {
   if (!validateCanString(canData.value)) {
