@@ -113,8 +113,8 @@ void receiveCANPacket() {
       Serial.print(CAN.packetDlc());  // Print the data length requested
       Serial.println();
     } else {
-      Serial.print("0");        // Indicate not RTR with '0'
-      // Serial.print(packetSize);  // Print the size of the packet
+      Serial.print("0,");        // Indicate not RTR with '0'
+      Serial.print(packetSize);  // Print the size of the packet
 
       while (CAN.available()) {
         Serial.print(",");
