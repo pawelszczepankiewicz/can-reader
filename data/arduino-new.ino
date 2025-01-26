@@ -19,7 +19,7 @@ void setup() {
     Serial.println("Connection to CAN Bus succeded!");
   }
 
-//   CAN.onReceive(receiveCANPacket);
+  //   CAN.onReceive(receiveCANPacket);
 }
 
 // Function should print CAN packet in format: ID, RTR, IDE, DLC, DATA
@@ -32,16 +32,16 @@ void receiveCANPacket() {
     bool extended = CAN.packetExtended();
     int dlc = CAN.packetDlc();
 
-    Serial.print(id, HEX); 
+    Serial.print(id, HEX);
     Serial.print(",");
-    Serial.print(rtr ? "1," : "0,"); 
-    Serial.print(extended ? "1," : "0,"); 
-    Serial.print(dlc); 
+    Serial.print(rtr ? "1," : "0,");
+    Serial.print(extended ? "1," : "0,");
+    Serial.print(dlc);
 
     if (!rtr) {
       while (CAN.available()) {
         Serial.print(",");
-        Serial.print(CAN.read(), HEX); 
+        Serial.print(CAN.read(), HEX);
       }
     }
     Serial.println();
@@ -50,7 +50,7 @@ void receiveCANPacket() {
 
 void parseAndSendPacket(String input) {
   // Split the input string by commas
-  int parts[5];
+  String parts[10];
   int partCount = 0;
   int lastIndex = 0;
 
@@ -58,20 +58,20 @@ void parseAndSendPacket(String input) {
   for (int i = 0; i < input.length(); i++) {
     if (input.charAt(i) == ',' || i == input.length() - 1) {
       if (i == input.length() - 1) i++;
-      parts[partCount++] = input.substring(lastIndex, i).toInt();
+      parts[partCount++] = input.substring(lastIndex, i);
       lastIndex = i + 1;
-      
-      if (partCount >= 5) break;
+
+      if (partCount >= 10) break;
     }
   }
 
   // Validate input
   if (partCount < 4) return;
 
-  long id = parts[0];
-  bool rtr = parts[1] == 1;
-  bool extended = parts[2] == 1;
-  int dlc = parts[3];
+  long id = strtol(parts[0].c_str(), NULL, 16);  // Convert ID from hex
+  bool rtr = parts[1] == "1";
+  bool extended = parts[2] == "1";
+  int dlc = parts[3].toInt();
 
   // Begin packet with appropriate method
   if (extended) {
@@ -91,12 +91,30 @@ void parseAndSendPacket(String input) {
   // Write data bytes for non-RTR packets
   if (!rtr && partCount > 4) {
     for (int i = 4; i < partCount; i++) {
-      CAN.write(parts[i]);
+      CAN.write(strtol(parts[i].c_str(), NULL, 16));  // Convert data bytes from hex
     }
   }
 
   // End packet
   CAN.endPacket();
+
+  // Print sent packet details
+  Serial.print("Input: ");
+  Serial.print(input);
+  Serial.print("Sent Packet: ");
+  Serial.print(id, HEX);
+  Serial.print(",");
+  Serial.print(rtr ? "1," : "0,");
+  Serial.print(extended ? "1," : "0,");
+  Serial.print(dlc);
+
+  if (!rtr && partCount > 4) {
+    for (int i = 4; i < partCount; i++) {
+      Serial.print(",");
+      Serial.print(parts[i]);
+    }
+  }
+  Serial.println();
 }
 
 void loop() {

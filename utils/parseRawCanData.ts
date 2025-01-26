@@ -3,6 +3,6 @@ export default function (data) {
     return null;
   }
 
-  const [id, rtr, ide, ...dataArray] = data.split(',');
-  return { id, rtr, ide, dataArray };
+  const [id, rtr, ide, dlc, ...dataArray] = data.split(',');
+  return { id, rtr, ide, dlc, dataArray };
 }

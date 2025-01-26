@@ -1,52 +1,63 @@
-export default function (rawCanString) {
+export default function validateCanString(rawCanString: string) {
   try {
-    // Split the input string by commas
     const parts = rawCanString.split(',');
 
-    // Ensure there are at least 4 parts: ID, RTR, IDE, and at least one data byte
+    // Ensure minimum required parts
     if (parts.length < 4) {
-      console.error(
-        'Invalid CAN data format: expected at least 4 parts, got',
-        parts.length,
-        parts
-      );
+      console.error('Invalid CAN data: at least 4 parts required', parts);
       return false;
     }
 
-    // Destructure the first three parts and treat the rest as data bytes
-    const [id, rtr, ide, ...dataBytes] = parts;
+    const [id, rtr, ide, dlc, ...dataBytes] = parts;
 
-    // Validate the ID as a number in hexadecimal or decimal format
+    // Validate ID
     const idNumber = parseInt(id, 16);
-    if (isNaN(idNumber)) {
-      console.error('Invalid ID format:', id);
+    if (isNaN(idNumber) || idNumber < 0 || idNumber > 0x1fffffff) {
+      console.error('Invalid ID:', id);
       return false;
     }
 
-    // Validate the ID range (11-bit or 29-bit format)
-    if (idNumber < 0 || idNumber > 0x1fffffff) {
-      console.error('ID out of range for 29-bit format:', idNumber);
+    // Validate RTR and IDE as boolean-like strings
+    if (!['0', '1'].includes(rtr)) {
+      console.error('Invalid RTR format:', rtr);
       return false;
     }
 
-    // Validate RTR format: '1' for RTR, '0' for non-RTR
-    if (rtr !== '0' && rtr !== '1') {
-      console.error('Invalid RTR format: expected "0" or "1", got', rtr);
+    if (!['0', '1'].includes(ide)) {
+      console.error('Invalid IDE format:', ide);
       return false;
     }
 
-    // Validate IDE format: '1' for extended, '0' for standard
-    if (ide !== '0' && ide !== '1') {
-      console.error('Invalid IDE format: expected "0" or "1", got', ide);
+    // Validate DLC
+    const dlcNumber = parseInt(dlc, 10);
+    if (isNaN(dlcNumber) || dlcNumber < 0 || dlcNumber > 8) {
+      console.error('Invalid DLC:', dlc);
       return false;
     }
 
-    // Validate that all data bytes are valid hexadecimal values
-    for (const byte of dataBytes) {
-      const value = parseInt(byte, 16);
-      if (isNaN(value) || value < 0x00 || value > 0xff) {
-        console.error(`Invalid data byte: ${byte}`);
+    // If RTR, no data bytes should be present
+    if (rtr === '1' && dataBytes.length > 0) {
+      console.error('RTR packet should not have data bytes');
+      return false;
+    }
+
+    // Validate data bytes for non-RTR packets
+    if (rtr === '0') {
+      // Check data byte count matches DLC
+      if (dataBytes.length !== dlcNumber) {
+        console.error(
+          `Data byte count (${dataBytes.length}) does not match DLC (${dlcNumber})`
+        );
         return false;
+      }
+
+      // Validate each data byte
+      for (const byte of dataBytes) {
+        const value = parseInt(byte, 16);
+        if (isNaN(value) || value < 0x00 || value > 0xff) {
+          console.error(`Invalid data byte: ${byte}`);
+          return false;
+        }
       }
     }
 

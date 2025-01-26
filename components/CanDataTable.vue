@@ -22,6 +22,7 @@
             <th style="width: 50px">ID Decimal</th>
             <th style="width: 30px">RTR</th>
             <th style="width: 30px">IDE</th>
+            <th style="width: 30px">DLC</th>
             <th style="width: 200px">Data Hex</th>
             <th>Parsed with DBC file</th>
             <th style="width: 250px">Status</th>
@@ -40,6 +41,7 @@
             <td>{{ hexToDecimal(data.id) }}</td>
             <td>{{ data.rtr }}</td>
             <td>{{ data.ide }}</td>
+            <td>{{ data.dlc }}</td>
             <td>
               {{ data.dataArray.join(' ') }}
             </td>
