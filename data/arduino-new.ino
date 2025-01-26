@@ -16,7 +16,7 @@ void setup() {
     Serial.println("Connection to CAN Bus failed!");
     delay(1000);
   } else {
-    Serial.println("Connection to CAN Bus succeded!");
+    Serial.println("Connection to CAN Module succeded!");
   }
 
   //   CAN.onReceive(receiveCANPacket);
@@ -81,6 +81,7 @@ void parseAndSendPacket(String input) {
       CAN.beginExtendedPacket(id, dlc);
     }
   } else {
+    // Accepts long id, int dlc, bool rtr
     if (rtr) {
       CAN.beginPacket(id, dlc, true);
     } else {
@@ -91,6 +92,7 @@ void parseAndSendPacket(String input) {
   // Write data bytes for non-RTR packets
   if (!rtr && partCount > 4) {
     for (int i = 4; i < partCount; i++) {
+      // Accepts const uint8_t *buffer, size_t size or just uint8_t byte
       CAN.write(strtol(parts[i].c_str(), NULL, 16));  // Convert data bytes from hex
     }
   }
@@ -102,16 +104,16 @@ void parseAndSendPacket(String input) {
   Serial.print("Input: ");
   Serial.print(input);
   Serial.println();
-  Serial.print("Sent Packet: ");
+  Serial.print("Sent Packet: ID ");
   Serial.print(id, HEX);
-  Serial.print(",");
-  Serial.print(rtr ? "1," : "0,");
-  Serial.print(extended ? "1," : "0,");
+  Serial.print(", RTR ");
+  Serial.print(rtr ? "1, IDE " : "0, IDE ");
+  Serial.print(extended ? "1, DLC" : "0, DLC ");
   Serial.print(dlc);
 
   if (!rtr && partCount > 4) {
     for (int i = 4; i < partCount; i++) {
-      Serial.print(",");
+      Serial.print(", ");
       Serial.print(parts[i]);
     }
   }
