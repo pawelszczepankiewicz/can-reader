@@ -98,7 +98,10 @@ void parseAndSendPacket(String input) {
   }
 
   // End packet
-  CAN.endPacket();
+  int result = CAN.endPacket();
+  if (result == 0) {
+    Serial.println("Packet transmission failed");
+  }
 
   // Print sent packet details
   Serial.print("Input: ");

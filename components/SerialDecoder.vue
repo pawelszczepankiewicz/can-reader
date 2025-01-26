@@ -28,7 +28,7 @@
 </template>
 
 <script setup>
-import rawTestCanData from '~/data/sample-raw-can-data.js';
+import rawTestCanData from '~/data/real-raw-can.js';
 
 const isSampleDataRunning = useState('isSampleDataRunning');
 const isConnected = useState('isConnected');
