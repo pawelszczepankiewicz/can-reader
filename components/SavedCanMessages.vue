@@ -7,6 +7,7 @@
           <th style="width: 50px">ID</th>
           <th style="width: 50px">RTR</th>
           <th style="width: 50px">IDE</th>
+          <th style="width: 50px">DLC</th>
           <th>Data</th>
           <th style="width: 150px">Actions</th>
         </tr>
@@ -17,6 +18,7 @@
           <td>{{ message.id }}</td>
           <td>{{ message.rtr }}</td>
           <td>{{ message.ide }}</td>
+          <td>{{ message.dlc }}</td>
           <td>{{ message.dataArray.join(' ') }}</td>
           <td class="actions">
             <div class="actions-container">
@@ -45,8 +47,8 @@ const removeSavedMessage = (index) => {
 };
 
 const emitSavedMessage = (message) => {
-  const { id, rtr, ide, dataArray } = message;
-  emit('chooseMessage', { id, rtr, ide, dataArray });
+  const { id, rtr, ide, dlc, dataArray } = message;
+  emit('chooseMessage', { id, rtr, ide, dlc, dataArray });
 };
 </script>
 

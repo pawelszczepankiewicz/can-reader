@@ -28,7 +28,7 @@
     </div>
 
     <p>Then upload this code to Arduino or other device:</p>
-    <SelectorTwo @change="setCodeType" one="Read" two="Write" />
+    <SelectorTwo @change="setCodeType" one="Read" two="Read & Write" />
 
     <div v-if="codeType === 'read'">
       <h3>Read data:</h3>
@@ -40,7 +40,7 @@
     </div>
 
     <div v-if="codeType === 'write'">
-      <h3>Send data:</h3>
+      <h3>Read & Write data:</h3>
       <div class="code-block">
         <pre class="language-javascript">
           <code ref="writeCodeRef">{{ codeSend }}</code>
@@ -111,122 +111,191 @@ watch(
 );
 
 const code = `
-#include <CAN.h> // Include the CAN library to enable communication on the CAN bus
-
-void setup() {
-  Serial.begin(250000);
-  while (!Serial);
-
-  Serial.println("CAN Receiver Started!");
-
-  if (!CAN.begin(500E3)) {
-    Serial.println("Starting CAN failed!");
-    while (1);
-  }
-}
-
-void loop() {
-  int packetSize = CAN.parsePacket();
-
-  if (packetSize) {
-    if (CAN.packetExtended()) {
-      Serial.print(CAN.packetId(), HEX); // Print the extended ID in hexadecimal format
-      Serial.print(",1,"); // Indicate extended ID with '1'
-    } else {
-      Serial.print(CAN.packetId(), HEX); // Print the standard ID in hexadecimal format
-      Serial.print(",0,"); // Indicate standard ID with '0'
-    }
-
-    if (CAN.packetRtr()) {
-      Serial.print("1,"); // Indicate RTR with '1'
-      Serial.print(CAN.packetDlc()); // Print the data length requested
-      Serial.println();
-    } else {
-      Serial.print("0,"); // Indicate not RTR with '0'
-      Serial.print(packetSize); // Print the size of the packet
-
-      while (CAN.available()) {
-        Serial.print(",");
-        Serial.print(CAN.read(), HEX); // Print each byte of data in hexadecimal format
-      }
-      Serial.println();
-    }
-  }
-}`;
-
-const codeSend = `
-In progress`;
-
-const codeSendTest = `
 #include <CAN.h>
 
+#define CAN_SPEED (125E3)
+#define BAUD_RATE (250000)
+
 void setup() {
-  Serial.begin(9600);
-  while (!Serial);
+  Serial.begin(BAUD_RATE);
+  while (!Serial)
+    ;
+  Serial.println("CAN Transceiver Started!");
+  CAN.setPins(10, 2);
+  CAN.setSPIFrequency(10E6);
+  CAN.setClockFrequency(8E6);
 
-  Serial.println("CAN Sender - Waiting for commands");
-  Serial.println("Commands:");
-  Serial.println("1 - Send standard packet");
-  Serial.println("2 - Send extended packet");
-
-  // start the CAN bus at 500 kbps
-  if (!CAN.begin(500E3)) {
-    Serial.println("Starting CAN failed!");
-    while (1);
+  if (!CAN.begin(CAN_SPEED)) {
+    Serial.println("Connection to CAN Bus failed!");
+    delay(1000);
+  } else {
+    Serial.println("Connection to CAN Bus succeded!");
   }
 }
 
-void sendStandardPacket() {
-  Serial.print("Sending standard packet ... ");
-  
-  CAN.beginPacket(0x12);
-  CAN.write('h');
-  CAN.write('e');
-  CAN.write('l');
-  CAN.write('l');
-  CAN.write('o');
-  CAN.endPacket();
+// Function should print CAN packet in format: ID, RTR, IDE, DLC, DATA
+void receiveCANPacket() {
+  int packetSize = CAN.parsePacket();
 
-  Serial.println("done");
+  if (packetSize > 0) {
+    long id = CAN.packetId();
+    bool rtr = CAN.packetRtr();
+    bool extended = CAN.packetExtended();
+    int dlc = CAN.packetDlc();
+
+    Serial.print(id, HEX);
+    Serial.print(",");
+    Serial.print(rtr ? "1," : "0,");
+    Serial.print(extended ? "1," : "0,");
+    Serial.print(dlc);
+
+    if (!rtr) {
+      while (CAN.available()) {
+        Serial.print(",");
+        Serial.print(CAN.read(), HEX);
+      }
+    }
+    Serial.println();
+  }
 }
 
-void sendExtendedPacket() {
-  Serial.print("Sending extended packet ... ");
-  
-  CAN.beginExtendedPacket(0xabcdef);
-  CAN.write('w');
-  CAN.write('o');
-  CAN.write('r');
-  CAN.write('l');
-  CAN.write('d');
+
+void loop() {
+  receiveCANPacket();
+}
+`;
+
+const codeSend = `
+#include <CAN.h>
+
+#define CAN_SPEED (125E3)
+#define BAUD_RATE (250000)
+
+void setup() {
+  Serial.begin(BAUD_RATE);
+  while (!Serial)
+    ;
+  Serial.println("CAN Transceiver Started!");
+  CAN.setPins(10, 2);
+  CAN.setSPIFrequency(10E6);
+  CAN.setClockFrequency(8E6);
+
+  if (!CAN.begin(CAN_SPEED)) {
+    Serial.println("Connection to CAN Bus failed!");
+    delay(1000);
+  } else {
+    Serial.println("Connection to CAN Bus succeded!");
+  }
+}
+
+// Function should print CAN packet in format: ID, RTR, IDE, DLC, DATA
+void receiveCANPacket() {
+  int packetSize = CAN.parsePacket();
+
+  if (packetSize > 0) {
+    long id = CAN.packetId();
+    bool rtr = CAN.packetRtr();
+    bool extended = CAN.packetExtended();
+    int dlc = CAN.packetDlc();
+
+    Serial.print(id, HEX);
+    Serial.print(",");
+    Serial.print(rtr ? "1," : "0,");
+    Serial.print(extended ? "1," : "0,");
+    Serial.print(dlc);
+
+    if (!rtr) {
+      while (CAN.available()) {
+        Serial.print(",");
+        Serial.print(CAN.read(), HEX);
+      }
+    }
+    Serial.println();
+  }
+}
+
+void parseAndSendPacket(String input) {
+  // Split the input string by commas
+  String parts[10];
+  int partCount = 0;
+  int lastIndex = 0;
+
+  // Parse input into parts
+  for (int i = 0; i < input.length(); i++) {
+    if (input.charAt(i) == ',' || i == input.length() - 1) {
+      if (i == input.length() - 1) i++;
+      parts[partCount++] = input.substring(lastIndex, i);
+      lastIndex = i + 1;
+
+      if (partCount >= 10) break;
+    }
+  }
+
+  // Validate input
+  if (partCount < 4) return;
+
+  long id = strtol(parts[0].c_str(), NULL, 16);  // Convert ID from hex
+  bool rtr = parts[1] == "1";
+  bool extended = parts[2] == "1";
+  int dlc = parts[3].toInt();
+
+  // Begin packet with appropriate method
+  if (extended) {
+    if (rtr) {
+      CAN.beginExtendedPacket(id, dlc, true);
+    } else {
+      CAN.beginExtendedPacket(id, dlc);
+    }
+  } else {
+    if (rtr) {
+      CAN.beginPacket(id, dlc, true);
+    } else {
+      CAN.beginPacket(id, dlc);
+    }
+  }
+
+  // Write data bytes for non-RTR packets
+  if (!rtr && partCount > 4) {
+    for (int i = 4; i < partCount; i++) {
+      CAN.write(strtol(parts[i].c_str(), NULL, 16));  // Convert data bytes from hex
+    }
+  }
+
+  // End packet
   CAN.endPacket();
 
-  Serial.println("done");
+  // Print sent packet details
+  Serial.print("Input: ");
+  Serial.print(input);
+  Serial.println();
+  Serial.print("Sent Packet: ");
+  Serial.print(id, HEX);
+  Serial.print(",");
+  Serial.print(rtr ? "1," : "0,");
+  Serial.print(extended ? "1," : "0,");
+  Serial.print(dlc);
+
+  if (!rtr && partCount > 4) {
+    for (int i = 4; i < partCount; i++) {
+      Serial.print(",");
+      Serial.print(parts[i]);
+    }
+  }
+  Serial.println();
 }
 
 void loop() {
-  if (Serial.available() > 0) {
-    char command = Serial.read();
-    
-    switch (command) {
-      case '1':
-        sendStandardPacket();
-        break;
-      
-      case '2':
-        sendExtendedPacket();
-        break;
-      
-      default:
-        if (command != '\\n' && command != '\\r') {  // Ignore newline characters
-          Serial.println("Invalid command! Use:");
-          Serial.println("1 - Send standard packet");
-          Serial.println("2 - Send extended packet");
-        }
-        break;
-    }
+  if (Serial.available()) {
+    String input = Serial.readStringUntil('\n');
+    parseAndSendPacket(input);
   }
-}`;
+
+  receiveCANPacket();
+
+  // Optional: Small delay to prevent overwhelming the CAN bus
+  delay(10);
+}
+`;
 </script>
 
 <style scoped>

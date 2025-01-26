@@ -4,7 +4,7 @@
     id="can-input"
     v-model="canData"
     type="text"
-    placeholder="092,0,0,19,44,11,94,0B,B8,15,7C"
+    placeholder="ID,RTR,IDE,DLC,DATA"
   />
   <button @click="sendCanData" :disabled="!isConnected">Send</button>
   <p v-if="errorMessage" class="error">{{ errorMessage }}</p>

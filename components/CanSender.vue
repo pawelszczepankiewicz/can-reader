@@ -9,7 +9,7 @@
 const canData = ref('');
 
 const setMessageFromSaved = (message) => {
-  canData.value = `${message.id},${message.rtr},${message.ide},${message.dataArray.join(',')}`;
+  canData.value = `${message.id},${message.rtr},${message.ide},${message.dlc},${message.dataArray.join(',')}`;
 };
 </script>
 

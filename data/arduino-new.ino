@@ -101,6 +101,7 @@ void parseAndSendPacket(String input) {
   // Print sent packet details
   Serial.print("Input: ");
   Serial.print(input);
+  Serial.println();
   Serial.print("Sent Packet: ");
   Serial.print(id, HEX);
   Serial.print(",");

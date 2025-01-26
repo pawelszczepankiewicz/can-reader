@@ -34,7 +34,7 @@ const collapsed = ref(false);
 
 const menuItems = [
   { path: '/', label: 'CAN Decoder', icon: 'mdi:cable-data' },
-  { path: '/cansend', label: 'CAN Sender', icon: 'lineicons:upload-1' },
+  { path: '/cansend', label: 'OBD Diagnostics', icon: 'lineicons:upload-1' },
   {
     path: '/compatybility',
     label: 'Compatybility table',

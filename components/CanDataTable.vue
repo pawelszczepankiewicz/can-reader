@@ -23,8 +23,10 @@
             <th style="width: 30px">RTR</th>
             <th style="width: 30px">IDE</th>
             <th style="width: 30px">DLC</th>
-            <th style="width: 200px">Data Hex</th>
-            <th>Parsed with DBC file</th>
+            <th class="display-mode" @click="changeDataDisplayMode">
+              Data - {{ dataDisplayMode }} [click]
+            </th>
+            <th style="width: 100px">DBC Parsed</th>
             <th style="width: 250px">Status</th>
           </tr>
         </thead>
@@ -43,7 +45,19 @@
             <td>{{ data.ide }}</td>
             <td>{{ data.dlc }}</td>
             <td>
-              {{ data.dataArray.join(' ') }}
+              <div v-if="dataDisplayMode === 'hex'">
+                {{ data.dataArray.join(' ') }}
+              </div>
+              <div v-if="dataDisplayMode === 'decimal'">
+                <span v-for="byte in data.dataArray">
+                  {{ hexToDecimal(byte) + ' ' }}
+                </span>
+              </div>
+              <div v-if="dataDisplayMode === 'binary'">
+                <span v-for="byte in data.dataArray">
+                  {{ hexToBinary(byte) + ' ' }}
+                </span>
+              </div>
             </td>
             <td>
               <div class="decoded-message" @click="showDecodedMessage(data.id)">
@@ -124,6 +138,17 @@ const decodedData = ref({});
 const idMakrkedAsRead = ref([]);
 const excludedIds = ref([]);
 const showDecodedMessageId = ref(null);
+const dataDisplayMode = ref('hex');
+
+const changeDataDisplayMode = () => {
+  if (dataDisplayMode.value === 'hex') {
+    dataDisplayMode.value = 'decimal';
+  } else if (dataDisplayMode.value === 'decimal') {
+    dataDisplayMode.value = 'binary';
+  } else {
+    dataDisplayMode.value = 'hex';
+  }
+};
 
 const saveMessage = (data) => {
   savedCanMessages.value.push(data);
@@ -216,6 +241,14 @@ watch(globalDbcData, () => {}, { deep: true });
 </script>
 
 <style lang="scss" scoped>
+.display-mode {
+  &:hover {
+    text-decoration: underline;
+    color: var(--color-primary);
+    cursor: pointer;
+  }
+}
+
 .is-read {
   color: var(--bg-color-light);
   font-weight: 600;
