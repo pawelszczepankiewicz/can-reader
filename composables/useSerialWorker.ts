@@ -58,7 +58,7 @@ export const useSerialWorker = () => {
         let lines = buffer.split(/\r?\n/);
         buffer = lines.pop();
 
-        console.log(lines);
+        // console.log(lines);
         for (const line of lines) {
           worker.value?.postMessage({
             type: 'data',
