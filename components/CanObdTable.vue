@@ -26,7 +26,9 @@
             <td>{{ data.max }}</td>
             <td>{{ data.units }}</td>
             <td>{{ data.formulaDescription }}</td>
-            <td class="actions"></td>
+            <td class="actions" style="color: var(--text-color-disabled)">
+              Send message
+            </td>
           </tr>
         </tbody>
       </table>

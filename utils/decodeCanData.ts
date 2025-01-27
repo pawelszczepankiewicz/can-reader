@@ -24,7 +24,7 @@ export default function (
     return { error: `No messages on DBC` };
   }
 
-  const [idHex, rtr, ide, ...payloadHex] = rawData.split(',');
+  const [idHex, rtr, ide, dlc, ...payloadHex] = rawData.split(',');
 
   const id = parseInt(idHex, 16);
   const payload = payloadHex.map((byte) => parseInt(byte, 16));

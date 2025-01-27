@@ -1,6 +1,6 @@
 <template>
   <header class="header">
-    <Icon name="arcticons:car-parking" size="4em" />
+    <!-- <Icon name="arcticons:car-parking" size="4em" /> -->
     <div class="header-title">CAN & DBC Online Decoder</div>
   </header>
 </template>
@@ -23,11 +23,16 @@
   color: var(--color-primary);
   font-weight: 600;
   font-size: 20px;
-  z-index: 1000;
+  text-align: center;
+  z-index: 10;
 
   &-title {
     font-size: 32px;
     font-weight: 600;
+
+    @include for-mobile {
+      font-size: 24px;
+    }
   }
 }
 </style>

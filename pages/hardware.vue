@@ -21,6 +21,21 @@
   </section>
 </template>
 
+<script setup lang="ts">
+useSeoMeta({
+  title: 'Build Your Own CAN Bus Sniffer - Hardware Guide',
+  ogTitle: 'Build Your Own CAN Bus Sniffer - DIY Hardware Guide',
+  description:
+    'Learn how to create a CAN bus sniffer using affordable hardware. Step-by-step guide on setting up a CAN interface, wiring, and capturing vehicle data for analysis.',
+  ogDescription:
+    'Discover how to build a custom CAN bus sniffing device. A detailed guide covering hardware components, wiring, and configuring a CAN interface for real-time data analysis.',
+  ogImage: '/images/can-hardware-guide.jpg',
+  twitterCard: 'summary_large_image',
+  keywords:
+    'CAN bus sniffer, DIY CAN interface, CAN hardware, vehicle diagnostics, automotive hacking, OBD2 CAN analysis, CAN bus monitoring',
+});
+</script>
+
 <style lang="scss" scoped>
 .main {
   max-width: 1200px;

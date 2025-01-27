@@ -1,10 +1,11 @@
 <template>
   <div class="app">
-    <div v-if="isMobile" class="no-mobile">
-      <h1>Due to Serial API limitations, this app works only on Desktop.</h1>
-    </div>
+    <Modal
+      v-if="isMobile && showLimitationsModal"
+      message="Due to Serial API limitations, this app works only on Desktop."
+    />
     <Header />
-    <div v-if="!isMobile" class="main-layout">
+    <div class="main-layout">
       <Sidebar />
       <NuxtRouteAnnouncer />
       <div class="nuxt-page">
@@ -22,6 +23,7 @@ const ports = useState('ports', () => []);
 const output = useState('output', () => []);
 const isSampleDataRunning = useState('isSampleDataRunning', () => false);
 const savedCanMessages = useState('savedCanMessages', () => []);
+const showLimitationsModal = useState('showLimitationsModal', () => true);
 
 onMounted(async () => {
   try {
@@ -40,18 +42,6 @@ onMounted(async () => {
   margin: 0 auto;
 }
 
-.no-mobile {
-  position: fixed;
-  inset: 0;
-  background-color: var(--bg-color);
-  z-index: 1000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 20px;
-}
-
 .main-layout {
   display: flex;
   align-items: flex-start;
@@ -63,5 +53,6 @@ onMounted(async () => {
   border-radius: 10px;
   padding: 20px;
   width: 100%;
+  box-sizing: border-box;
 }
 </style>

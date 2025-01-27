@@ -373,7 +373,7 @@ watch(globalDbcData, () => {}, { deep: true });
 
     &-close {
       position: absolute;
-      top: 8px;
+      top: 12px;
       right: 10px;
       height: 16px;
       cursor: pointer;

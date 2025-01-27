@@ -73,51 +73,53 @@ void parseAndSendPacket(String input) {
   bool extended = parts[2] == "1";
   int dlc = parts[3].toInt();
 
-  // Begin packet with appropriate method
+  // Explicitly check bus availability before transmission
   if (extended) {
-    if (rtr) {
-      CAN.beginExtendedPacket(id, dlc, true);
-    } else {
-      CAN.beginExtendedPacket(id, dlc);
+    if (!CAN.beginExtendedPacket(id, dlc, rtr)) {
+      Serial.println("Failed to begin extended packet");
+      return;
     }
   } else {
-    // Accepts long id, int dlc, bool rtr
-    if (rtr) {
-      CAN.beginPacket(id, dlc, true);
-    } else {
-      CAN.beginPacket(id, dlc);
+    if (!CAN.beginPacket(id, dlc, rtr)) {
+      Serial.println("Failed to begin standard packet");
+      return;
     }
   }
 
   // Write data bytes for non-RTR packets
   if (!rtr && partCount > 4) {
-    for (int i = 4; i < partCount; i++) {
-      // Accepts const uint8_t *buffer, size_t size or just uint8_t byte
-      CAN.write(strtol(parts[i].c_str(), NULL, 16));  // Convert data bytes from hex
+    uint8_t dataBuffer[8];
+    int bufferIndex = 0;
+    for (int i = 4; i < partCount && bufferIndex < 8; i++) {
+      dataBuffer[bufferIndex++] = strtol(parts[i].c_str(), NULL, 16);
     }
+    
+    // Use buffer write method
+    CAN.write(dataBuffer, bufferIndex);
   }
 
-  // End packet
+  // End packet with detailed error checking
   int result = CAN.endPacket();
   if (result == 0) {
     Serial.println("Packet transmission failed");
+    return;
   }
 
-  // Print sent packet details
-  Serial.print("Input: ");
-  Serial.print(input);
-  Serial.println();
-  Serial.print("Sent Packet: ID ");
+  // Print sent packet details with debug information
+  Serial.print("Sent Packet: ID=0x");
   Serial.print(id, HEX);
-  Serial.print(", RTR ");
-  Serial.print(rtr ? "1, IDE " : "0, IDE ");
-  Serial.print(extended ? "1, DLC" : "0, DLC ");
+  Serial.print(" RTR=");
+  Serial.print(rtr);
+  Serial.print(" Extended=");
+  Serial.print(extended);
+  Serial.print(" DLC=");
   Serial.print(dlc);
-
+  Serial.print(" Bytes:");
+  
   if (!rtr && partCount > 4) {
     for (int i = 4; i < partCount; i++) {
-      Serial.print(", ");
-      Serial.print(parts[i]);
+      Serial.print(" 0x");
+      Serial.print(strtol(parts[i].c_str(), NULL, 16), HEX);
     }
   }
   Serial.println();

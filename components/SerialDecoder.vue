@@ -8,7 +8,7 @@
           <PortConnectionStatus />
           <AvailablePorts />
         </div>
-        <OutputBox />
+        <OutputBox v-if="!isMobile" />
       </div>
       <button
         :class="{ 'bg-color-danger': isSampleDataRunning }"
@@ -32,6 +32,7 @@ import rawTestCanData from '~/data/real-raw-can.js';
 
 const isSampleDataRunning = useState('isSampleDataRunning');
 const isConnected = useState('isConnected');
+const isMobile = useIsMobile();
 
 const testOutput = ref('');
 
@@ -83,6 +84,10 @@ const stopSampleData = () => {
 .serial-connection {
   display: flex;
   gap: 30px;
+
+  @include for-mobile {
+    flex-direction: column;
+  }
 }
 
 .bg-color-danger {

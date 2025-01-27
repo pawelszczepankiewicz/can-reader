@@ -30,7 +30,6 @@
 
 <script setup>
 const decodedData = ref('');
-// const rawCANData = ref('092,0,0,19,44,11,94,0B,B8,15,7C');
 const rawCANData = ref('59E,0,0,8,9E,10,FF,FF,9E,FF,FF,FF');
 
 const globalDbcData = useState('globalDbcData');

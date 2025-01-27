@@ -1,7 +1,8 @@
 <template>
-  <div :class="['sidebar', { collapsed }]">
+  <div v-if="!isMobile" :class="['sidebar', { collapsed }]">
     <ul class="sidebar-list" :class="{ collapsed }">
       <li
+        v-if="isWrapped"
         v-for="item in menuItems"
         :key="item.path"
         @click="$router.push(item.path).catch(() => {})"
@@ -10,7 +11,7 @@
         <Icon class="icon" :name="item.icon" size="2em" />
         <span class="label" :class="{ collapsed }">{{ item.label }}</span>
       </li>
-      <li @click="toggleSidebar">
+      <li v-if="!isMobile" @click="toggleSidebar">
         <Icon
           name="icons8:chevron-left-round"
           size="2em"
@@ -19,8 +20,16 @@
         />
         <span class="label" :class="{ collapsed }">Collapse menu</span>
       </li>
+      <li v-if="isMobile" @click="toggleWrapping">
+        <Icon
+          :name="isWrapped ? 'iconoir:collapse' : 'iconoir:expand'"
+          size="2em"
+          class="icon toggle-icon"
+          :class="{ rotated: collapsed }"
+        />
+        <span class="label" :class="{ collapsed }">Collapse menu</span>
+      </li>
     </ul>
-
     <DbcParserSelect
       v-show="!collapsed"
       class="dbc-parser-select"
@@ -31,6 +40,8 @@
 
 <script setup>
 const collapsed = ref(false);
+const isMobile = useIsMobile();
+const isWrapped = ref(true);
 
 const menuItems = [
   { path: '/', label: 'CAN Decoder', icon: 'mdi:cable-data' },
@@ -46,8 +57,17 @@ const menuItems = [
   { path: '/dbc', label: 'DBC Parser', icon: 'tabler:eye-code' },
 ];
 
+watch(isMobile, (newValue) => {
+  collapsed.value = newValue;
+  isWrapped.value = !newValue;
+});
+
 const toggleSidebar = () => {
   collapsed.value = !collapsed.value;
+};
+
+const toggleWrapping = () => {
+  isWrapped.value = !isWrapped.value;
 };
 </script>
 
@@ -58,12 +78,23 @@ const toggleSidebar = () => {
   background-color: var(--bg-color-medium);
   border: 1px solid var(--bg-color-light);
   border-radius: 10px;
-  z-index: 100;
+  z-index: 2;
   width: 250px;
   transition: all 0.5s ease-in-out;
 
   &.collapsed {
     width: 80px;
+
+    @include for-mobile {
+      width: 76px;
+    }
+  }
+
+  @include for-mobile {
+    position: fixed;
+    left: 5px;
+    bottom: 5px;
+    top: auto;
   }
 }
 
