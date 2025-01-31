@@ -12,6 +12,7 @@
         <NuxtPage />
       </div>
     </div>
+    <TheFooter />
   </div>
 </template>
 

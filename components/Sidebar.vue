@@ -35,10 +35,13 @@
       class="dbc-parser-select"
       :class="{ collapsed }"
     />
+    <DiscordButton class="discord-button" v-if="!collapsed && !isMobile" />
   </div>
 </template>
 
 <script setup>
+import DiscordButton from './DiscordButton.vue';
+
 const collapsed = ref(false);
 const isMobile = useIsMobile();
 const isWrapped = ref(true);
@@ -163,5 +166,9 @@ const toggleWrapping = () => {
 
 .dbc-parser-select {
   padding: 10px;
+}
+
+.discord-button {
+  margin: 10px;
 }
 </style>
