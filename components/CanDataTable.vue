@@ -1,6 +1,7 @@
 <template>
   <div class="can-decoder">
-    <h1>CAN Bus Data Table</h1>
+    <h2>CAN Bus Data Table</h2>
+    <SampleDataButton />
     <div class="excluded">
       <h3>Excluded IDs:</h3>
       <p class="excluded-list" v-if="excludedIds.length">
@@ -241,6 +242,10 @@ watch(globalDbcData, () => {}, { deep: true });
 </script>
 
 <style lang="scss" scoped>
+.can-decoder {
+  margin: 30px 0 0 0;
+}
+
 .display-mode {
   &:hover {
     text-decoration: underline;

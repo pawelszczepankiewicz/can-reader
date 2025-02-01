@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <h2>Saved CAN messages</h2>
+  <div class="saved-messages">
+    <h3>Saved CAN messages</h3>
     <table v-if="savedCanMessages.length">
       <thead>
         <tr>
@@ -53,6 +53,10 @@ const emitSavedMessage = (message) => {
 </script>
 
 <style lang="scss" scoped>
+.saved-messages {
+  margin: 0 0 20px 0;
+}
+
 .actions {
   &-container {
     display: flex;
