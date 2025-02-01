@@ -1,7 +1,14 @@
 <template>
   <div class="dbc-select">
     <Loader v-if="isLoading" :loading="isLoading" />
-    <label for="dbcFile">Select DBC File:</label>
+    <label for="dbcFile"
+      >Select DBC File
+      <span
+        ><a href="https://github.com/commaai/opendbc" target="_blank"
+          >(source)</a
+        ></span
+      >:</label
+    >
     <select id="dbcFile" v-model="selectedDBCFile" @change="loadDBCFile">
       <option v-for="file in dbcFiles" :key="file" :value="file">
         {{ file }}
@@ -114,16 +121,15 @@ const parseDBC = (content) => {
 </script>
 
 <style lang="scss" scoped>
-.dbc-wrapper {
-  display: flex;
-  gap: 30px;
-}
-
 .dbc-select {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
+
+  a {
+    color: var(--color-primary);
+  }
 }
 
 #dbcFile {

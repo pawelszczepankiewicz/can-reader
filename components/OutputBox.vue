@@ -1,7 +1,9 @@
 <template>
   <div class="output">
     <p class="output-label">Output:</p>
-    <pre v-if="output.length > 0">{{ output.join('\n') }}</pre>
+    <p v-if="output.length > 0">
+      <p v-for="line in output">{{ line }}</p>
+    </p>
     <p class="output-no-data" v-else>No data available.</p>
   </div>
 </template>
