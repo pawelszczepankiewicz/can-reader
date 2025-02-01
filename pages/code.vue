@@ -13,7 +13,7 @@ useSeoMeta({
     'Get the code for a CAN bus sniffer to receive and send data. Open-source firmware for interfacing with CAN networks using affordable hardware.',
   ogDescription:
     'Download and customize firmware for your CAN bus sniffer. Learn how to receive and send CAN messages with open-source code for vehicle diagnostics and analysis.',
-  ogImage: '/images/can-sniffer-code.jpg',
+  ogImage: '/images/can-decoder-preview.webp',
   twitterCard: 'summary_large_image',
   keywords:
     'CAN sniffer code, CAN bus firmware, send CAN data, receive CAN messages, open-source CAN tool, vehicle diagnostics, automotive CAN hacking',

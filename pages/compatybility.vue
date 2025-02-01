@@ -13,7 +13,7 @@ useSeoMeta({
     'Check which browsers and operating systems are compatible with the CAN & DBC Online Decoder. See platform requirements for the best experience.',
   ogDescription:
     'Find out which browsers and operating systems support the CAN & DBC Online Decoder. Ensure full functionality by using a compatible platform.',
-  ogImage: '/images/compatibility-preview.jpg',
+  ogImage: '/images/can-decoder-preview.webp',
   twitterCard: 'summary_large_image',
   keywords:
     'CAN decoder compatibility, supported browsers, OS support, CAN bus tool requirements, online CAN decoder system compatibility',

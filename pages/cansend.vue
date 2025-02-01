@@ -14,7 +14,7 @@ useSeoMeta({
     'Send OBD PID requests to the CAN bus and retrieve live vehicle data. Read engine parameters, sensor values, and diagnostic trouble codes online.',
   ogDescription:
     'Use standard OBD PIDs to query the CAN bus and get real-time vehicle diagnostics. Retrieve sensor data, check engine codes, and analyze automotive performance easily.',
-  ogImage: '/images/can-obd-query.jpg',
+  ogImage: '/images/can-decoder-preview.webp',
   twitterCard: 'summary_large_image',
   keywords:
     'OBD PID query, CAN bus diagnostics, read vehicle data, engine parameters, sensor values, check engine codes, automotive diagnostics',

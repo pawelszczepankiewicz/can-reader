@@ -1,6 +1,11 @@
 [
   {
-    "origin": ["http://localhost:3000", "https://can-dbc-decoder.web.app"],
+    "origin": [
+      "http://localhost:3000",
+      "https://can-dbc-decoder.web.app",
+      "https://candbcdecoder.com/",
+      "http://candbcdecoder.com/"
+    ],
     "responseHeader": ["Content-Type"],
     "method": ["GET"],
     "maxAgeSeconds": 3600

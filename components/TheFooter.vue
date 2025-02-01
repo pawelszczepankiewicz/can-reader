@@ -21,6 +21,9 @@ const isMobile = useIsMobile();
   padding: 10px;
   background-color: var(--bg-color-medium);
   color: var(--text-color);
+  -webkit-box-shadow: 0px -5px 20px -10px rgba(66, 68, 90, 1);
+  -moz-box-shadow: 0px -5px 20px -10px rgba(66, 68, 90, 1);
+  box-shadow: 0px -5px 20px -10px rgba(66, 68, 90, 1);
 
   @include for-mobile {
     justify-content: center;
