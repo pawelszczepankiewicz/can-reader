@@ -2,7 +2,8 @@
   <section class="main">
     <h1 class="main-title">Send standard diagnostic requests</h1>
     <h2 class="color-primary">In progress!</h2>
-    <CanObdTable />
+    <CanObdTable v-if="!isMobile" />
+    <div v-else>Works on desktop only</div>
   </section>
 </template>
 
@@ -19,6 +20,8 @@ useSeoMeta({
   keywords:
     'OBD PID query, CAN bus diagnostics, read vehicle data, engine parameters, sensor values, check engine codes, automotive diagnostics',
 });
+
+const isMobile = useIsMobile();
 </script>
 
 <style lang="scss" scoped>

@@ -81,6 +81,10 @@ const steps = [
   border: 1px solid var(--bg-color-light);
   font-weight: 600;
 
+  @include for-mobile {
+    min-width: 200px;
+  }
+
   h3 {
     margin: 10px 0 0 0;
     color: var(--color-primary);

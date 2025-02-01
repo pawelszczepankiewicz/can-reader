@@ -44,6 +44,10 @@ const handleDecode = () => {
 .dbc-wrapper {
   display: flex;
   gap: 30px;
+
+  @include for-mobile {
+    flex-direction: column;
+  }
 }
 
 .dbc-select {

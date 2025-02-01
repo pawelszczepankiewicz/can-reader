@@ -2,7 +2,7 @@
   <section class="main">
     <h1 class="main-title">Hardware</h1>
     <h2>With Arduino Uno and MCP2515 module</h2>
-    <img src="assets/img/ArduinoUno.svg" alt="Hardware" />
+    <img class="arduino-img" src="assets/img/ArduinoUno.svg" alt="Hardware" />
     <h3>Connect Arduino with MCP2515 module:</h3>
     <ul>
       <li>Arduino pin 2 --> INT on MCP2515</li>
@@ -49,6 +49,10 @@ useSeoMeta({
 
   &-title {
     margin-top: 0;
+  }
+
+  .arduino-img {
+    max-width: 100%;
   }
 }
 </style>

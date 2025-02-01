@@ -40,7 +40,7 @@ onMounted(async () => {
 <style scoped lang="scss">
 .app {
   max-width: 1600px;
-  margin: 0 auto;
+  margin: 0 auto 60px auto;
 }
 
 .main-layout {

@@ -1,7 +1,7 @@
 <template>
   <div>
     <h2>Browsers & OS</h2>
-    <div>
+    <div v-if="!isMobile" class="table-wrapper">
       <table>
         <thead>
           <tr>
@@ -116,14 +116,30 @@
         </tbody>
       </table>
     </div>
+    <div v-else>
+      <span class="check">✓</span>
+      Works on Desktop only<br />
+      <span class="check">✓</span>
+      Works on Windows<br />
+      <span class="check">✓</span>
+      Works on Chrome<br />
+    </div>
   </div>
 </template>
+
+<script lang="ts" setup>
+const isMobile = useIsMobile();
+</script>
 
 <style lang="scss" scoped>
 td,
 th {
   text-align: center;
   vertical-align: middle;
+}
+
+.table-warpper {
+  overflow-x: scroll;
 }
 
 .check {
