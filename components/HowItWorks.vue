@@ -4,27 +4,27 @@
       <div v-for="step in steps" class="step">
         <Icon :name="step.icon" size="4em" />
         <h3>{{ step.title }}</h3>
-        <p>{{ step.description }}</p>
+        <p v-html="step.description"></p>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+const router = useRouter();
+
 const steps = [
   {
     id: 1,
     icon: 'fluent:serial-port-24-regular',
     title: 'Step 1',
-    description:
-      'Locate your vehicle’s OBD port, usually found under the dashboard or near the steering wheel, and securely connect the hack device to it.',
+    description: `Locate your vehicle’s OBD port, usually found under the dashboard or near the steering wheel, and securely connect the <a href="/hardware">hack device</a> to it.`,
   },
   {
     id: 2,
     icon: 'hugeicons:connect',
     title: 'Step 2',
-    description:
-      'Open the application interface and click the "Connect to Serial Port" button to establish a communication link with the connected hack device.',
+    description: `Open the application interface and click the "Connect to Serial Port" button to establish a communication link with the connected hack device.`,
   },
   {
     id: 3,
@@ -88,6 +88,14 @@ const steps = [
   h3 {
     margin: 10px 0 0 0;
     color: var(--color-primary);
+  }
+
+  :deep(a) {
+    color: var(--color-primary);
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 </style>

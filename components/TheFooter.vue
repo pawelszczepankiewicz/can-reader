@@ -18,12 +18,10 @@ const isMobile = useIsMobile();
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px;
+  padding: 10px 20px;
   background-color: var(--bg-color-medium);
   color: var(--text-color);
-  -webkit-box-shadow: 0px -5px 20px -10px rgba(66, 68, 90, 1);
-  -moz-box-shadow: 0px -5px 20px -10px rgba(66, 68, 90, 1);
-  box-shadow: 0px -5px 20px -10px rgba(66, 68, 90, 1);
+  border-top: 1px solid var(--bg-color-light);
 
   @include for-mobile {
     justify-content: center;

@@ -77,7 +77,7 @@ const toggleWrapping = () => {
 <style lang="scss" scoped>
 .sidebar {
   position: sticky;
-  top: 10px;
+  top: 90px;
   background-color: var(--bg-color-medium);
   border: 1px solid var(--bg-color-light);
   border-radius: 10px;
