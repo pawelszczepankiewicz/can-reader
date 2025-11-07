@@ -321,6 +321,8 @@ const sendPacket = async (packet: string, silent: boolean = false) => {
   display: flex;
   align-items: center;
   gap: 10px;
+
+  flex-wrap: wrap;
 }
 
 .input-group label {
@@ -378,7 +380,7 @@ select.input-small {
 }
 
 .input-large {
-  width: 100%;
+  width: calc(100% - 30px);
   font-family: monospace;
   margin-top: 5px;
 }
