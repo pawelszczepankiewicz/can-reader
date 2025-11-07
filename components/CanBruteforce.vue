@@ -102,7 +102,7 @@
             >0x{{ result.id.toString(16).toUpperCase() }}</span
           >
           <span class="id-decimal">({{ result.id }})</span>
-          <span class="id-action">Click to use</span>
+          <span class="id-action">Copy</span>
         </div>
       </div>
     </div>
@@ -139,11 +139,11 @@ const isConnected = useState('isConnected');
 const { port } = useSerialWorker();
 const { showToast } = useToast();
 
-// Configuration
-const startId = ref('200');
-const endId = ref('3FF');
-const delayMs = ref(100);
-const testData = ref('00 00 00 00');
+// Configuration - persist across page navigation
+const startId = useState('bruteforce_startId', () => '200');
+const endId = useState('bruteforce_endId', () => '3FF');
+const delayMs = useState('bruteforce_delayMs', () => 100);
+const testData = useState('bruteforce_testData', () => '00 00 00 00');
 
 // State
 const isRunning = ref(false);
@@ -155,9 +155,15 @@ const failedCount = ref(0);
 const statusMessage = ref('');
 const showFailed = ref(false);
 
-// Results
-const successfulIds = ref<Array<{ id: number }>>([]);
-const failedIds = ref<Array<{ id: number }>>([]);
+// Results - persist across page navigation
+const successfulIds = useState<Array<{ id: number }>>(
+  'bruteforce_successfulIds',
+  () => []
+);
+const failedIds = useState<Array<{ id: number }>>(
+  'bruteforce_failedIds',
+  () => []
+);
 
 // Progress
 const progressPercent = computed(() => {
@@ -284,17 +290,22 @@ const sendTestPacket = async (id: number): Promise<boolean> => {
   }
 };
 
-// Copy successful ID to sender
-const copyToSender = (result: { id: number }) => {
-  const canData = useState('canSendFieldData', () => '');
+// Copy successful ID to clipboard
+const copyToSender = async (result: { id: number }) => {
   const dataParts = testData.value
     .trim()
     .split(/[\s,]+/)
     .filter((b) => b.length > 0);
   const dlc = dataParts.length;
 
-  canData.value = `${result.id.toString(16).toUpperCase()},0,0,${dlc},${dataParts.join(',')}`;
-  statusMessage.value = `Copied ID 0x${result.id.toString(16).toUpperCase()} to sender`;
+  const canPacket = `${result.id.toString(16).toUpperCase()},0,0,${dlc},${dataParts.join(',')}`;
+
+  try {
+    await navigator.clipboard.writeText(canPacket);
+    showToast(`Copied to clipboard: ${canPacket}`, 'success');
+  } catch (error) {
+    showToast('Failed to copy to clipboard', 'error');
+  }
 };
 </script>
 
@@ -451,7 +462,7 @@ h3 {
 
 .id-item.success:hover {
   background-color: rgba(0, 220, 130, 0.3);
-  transform: translateY(-2px);
+  transform: scale(1.01);
 }
 
 .id-item.failed {
