@@ -4,6 +4,8 @@
       v-if="isMobile && showLimitationsModal"
       message="Due to Serial API limitations, this app works only on Desktop."
     />
+    <SerialConnectionModal />
+    <Toast />
     <Header />
     <div class="main-layout">
       <Sidebar />

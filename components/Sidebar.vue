@@ -1,6 +1,11 @@
 <template>
   <div v-if="!isMobile" :class="['sidebar', { collapsed }]">
     <ul class="sidebar-list" :class="{ collapsed }">
+      <li @click="openSerialModal" class="serial-connection-item">
+        <Icon class="icon" name="mdi:cable-data" size="2em" />
+        <span class="label" :class="{ collapsed }">Serial Connection</span>
+        <span class="status-indicator" :class="{ connected: isConnected }"></span>
+      </li>
       <li
         v-if="isWrapped"
         v-for="item in menuItems"
@@ -35,20 +40,28 @@
       class="dbc-parser-select"
       :class="{ collapsed }"
     />
-    <DiscordButton class="discord-button" v-if="!collapsed && !isMobile" />
+    <a
+      v-if="!collapsed && !isMobile"
+      href="mailto:contact@aurorawebcraft.com"
+      class="email-button"
+    >
+      <Icon name="mdi:email" size="1.2em" />
+      <span>Email author</span>
+    </a>
   </div>
 </template>
 
 <script setup>
-import DiscordButton from './DiscordButton.vue';
 
 const collapsed = ref(false);
 const isMobile = useIsMobile();
 const isWrapped = ref(true);
+const isConnected = useState('isConnected');
 
 const menuItems = [
   { path: '/', label: 'CAN Decoder', icon: 'mdi:cable-data' },
   { path: '/cansend', label: 'OBD Diagnostics', icon: 'lineicons:upload-1' },
+  { path: '/bruteforce', label: 'ID Brute Force', icon: 'mdi:radar' },
   {
     path: '/compatybility',
     label: 'Compatybility table',
@@ -71,6 +84,12 @@ const toggleSidebar = () => {
 
 const toggleWrapping = () => {
   isWrapped.value = !isWrapped.value;
+};
+
+const isSerialModalOpen = useState('isSerialModalOpen', () => false);
+
+const openSerialModal = () => {
+  isSerialModalOpen.value = true;
 };
 </script>
 
@@ -161,6 +180,24 @@ const toggleWrapping = () => {
       background-color: var(--bg-color-light);
       color: var(--color-primary);
     }
+
+    &.serial-connection-item {
+      position: relative;
+    }
+  }
+}
+
+.status-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--color-danger);
+  margin-left: auto;
+  flex-shrink: 0;
+  transition: background-color 0.3s ease;
+
+  &.connected {
+    background-color: var(--color-primary);
   }
 }
 
@@ -168,7 +205,24 @@ const toggleWrapping = () => {
   padding: 10px;
 }
 
-.discord-button {
+.email-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 10px;
+  padding: 10px;
+  background-color: var(--bg-color-medium);
+  border: 1px solid var(--bg-color-light);
+  border-radius: 10px;
+  color: var(--text-color);
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background-color: var(--bg-color-light);
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
 }
 </style>

@@ -1,7 +1,6 @@
 <template>
   <section class="main">
     <h1 class="main-title">Send standard diagnostic requests</h1>
-    <h2 class="color-primary">In progress!</h2>
     <CanObdTable v-if="!isMobile" />
     <div v-else>Works on desktop only</div>
   </section>

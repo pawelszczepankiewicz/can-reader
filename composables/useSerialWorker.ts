@@ -45,7 +45,7 @@ export const useSerialWorker = () => {
       let buffer = '';
       reader = port.value.readable.getReader();
 
-      console.log('Starting read loop.');
+      // console.log('Starting read loop.');
 
       while (true) {
         const { value, done } = await reader.read();

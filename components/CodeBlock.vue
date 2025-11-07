@@ -1,9 +1,9 @@
 <template>
   <div>
-    <h2>Example setup</h2>
+    <h2>Setup Instructions</h2>
     <ul>
       <li>
-        Install in Arduino IDE library:
+        Install the CAN library in Arduino IDE:
         <strong>
           <a
             class="color-primary"
@@ -11,41 +11,19 @@
             >CAN by Sandeep Mistry v0.3.1</a
           >
         </strong>
-        <br />
       </li>
-      <li>Go to folder <span class="italic">libraries/CAN/src/</span></li>
-      <li>
-        open file MCP2515.h and change the clock frequency to the clock on your
-        MCP2515 board
-      </li>
+      <li>Upload the sketch below to your Arduino or compatible device</li>
+      <li>The sketch will automatically detect your MCP2515 crystal frequency (8MHz or 16MHz) and CAN bus speed (125kbps or 500kbps)</li>
     </ul>
+
+    <p class="info-note">
+      <strong>Features:</strong> This sketch automatically detects your hardware configuration (8MHz or 16MHz crystal, 125kbps or 500kbps bus speed) and supports both reading and writing CAN packets. No manual configuration needed!
+    </p>
 
     <div class="code-block">
       <pre class="language-javascript">
-        <code ref="defaultCodeRef">
-#define MCP2515_DEFAULT_CLOCK_FREQUENCY 8e6</code>
+        <code ref="unifiedCodeRef">{{ unifiedCode }}</code>
       </pre>
-    </div>
-
-    <p>Then upload this code to Arduino or other device:</p>
-    <SelectorTwo @change="setCodeType" one="Read" two="Read & Write" />
-
-    <div v-if="codeType === 'read'">
-      <h3>Read data:</h3>
-      <div class="code-block">
-        <pre class="language-javascript">
-          <code ref="readCodeRef">{{ code }}</code>
-        </pre>
-      </div>
-    </div>
-
-    <div v-if="codeType === 'write'">
-      <h3>Read & Write data:</h3>
-      <div class="code-block">
-        <pre class="language-javascript">
-          <code ref="writeCodeRef">{{ codeSend }}</code>
-        </pre>
-      </div>
     </div>
   </div>
 </template>
@@ -57,34 +35,14 @@ const props = defineProps({
   },
 });
 
-const codeType = ref('read');
-const defaultCodeRef = ref(null);
-const readCodeRef = ref(null);
-const writeCodeRef = ref(null);
+const unifiedCodeRef = ref(null);
 
 const { $prism } = useNuxtApp();
 
-// Handle code type toggle
-const setCodeType = (type) => {
-  codeType.value = type === 'item-one' ? 'read' : 'write';
-  // Allow DOM to update before highlighting
-  nextTick(() => {
-    highlightAllCode();
-  });
-};
-
 // Highlight all visible code blocks
 const highlightAllCode = () => {
-  if (defaultCodeRef.value) {
-    $prism.highlightElement(defaultCodeRef.value);
-  }
-
-  if (codeType.value === 'read' && readCodeRef.value) {
-    $prism.highlightElement(readCodeRef.value);
-  }
-
-  if (codeType.value === 'write' && writeCodeRef.value) {
-    $prism.highlightElement(writeCodeRef.value);
+  if (unifiedCodeRef.value) {
+    $prism.highlightElement(unifiedCodeRef.value);
   }
 };
 
@@ -93,220 +51,247 @@ onMounted(() => {
   highlightAllCode();
 });
 
-// Watch for changes in code props
-watch([() => props.code, () => props.codeSend], () => {
-  nextTick(() => {
-    highlightAllCode();
-  });
-});
+const unifiedCode = `
+#include <CAN.h>  // Include the CAN library for MCP2515 module
 
-// Watch for changes in code type
-watch(
-  () => codeType.value,
-  () => {
-    nextTick(() => {
-      highlightAllCode();
-    });
-  }
-);
+// LOOPBACK MODE: Set to true for testing without a real CAN bus
+// In loopback mode, transmitted packets are immediately received
+// TEMPORARY: Set to true to test if sending works at all
+#define LOOPBACK_MODE false  // Change to true to test sending
 
-const code = `
-#include <CAN.h>
-
-#define CAN_SPEED (125E3)
-#define BAUD_RATE (250000)
+// Track CAN bus activity
+unsigned long lastActivityReport = 0;
+unsigned long packetsReceived = 0;
+unsigned long lastPacketCount = 0;
 
 void setup() {
-  Serial.begin(BAUD_RATE);
+  Serial.begin(250000);
   while (!Serial)
     ;
-  Serial.println("CAN Transceiver Started!");
-  CAN.setPins(10, 2);
-  CAN.setSPIFrequency(10E6);
+
+  Serial.println(F("CAN Transceiver Started!"));
+
+  // IMPORTANT: Try both 8MHz and 16MHz to find which crystal you have
+  bool canInitialized = false;
+
+  // Try 8 MHz crystal first
+  Serial.println(F("Trying 8 MHz crystal..."));
   CAN.setClockFrequency(8E6);
-
-  if (!CAN.begin(CAN_SPEED)) {
-    Serial.println("Connection to CAN Bus failed!");
-    delay(1000);
-  } else {
-    Serial.println("Connection to CAN Bus succeded!");
+  if (CAN.begin(125E3)) {
+    Serial.println(F("SUCCESS: 8MHz @ 125kbps"));
+    canInitialized = true;
   }
-}
 
-// Function should print CAN packet in format: ID, RTR, IDE, DLC, DATA
-void receiveCANPacket() {
-  int packetSize = CAN.parsePacket();
+  // If that didn't work, try 16 MHz crystal
+  if (!canInitialized) {
+    Serial.println(F("Trying 16 MHz crystal..."));
+    CAN.setClockFrequency(16E6);
+    if (CAN.begin(125E3)) {
+      Serial.println(F("SUCCESS: 16MHz @ 125kbps"));
+      canInitialized = true;
+    }
+  }
 
-  if (packetSize > 0) {
-    long id = CAN.packetId();
-    bool rtr = CAN.packetRtr();
-    bool extended = CAN.packetExtended();
-    int dlc = CAN.packetDlc();
-
-    Serial.print(id, HEX);
-    Serial.print(",");
-    Serial.print(rtr ? "1," : "0,");
-    Serial.print(extended ? "1," : "0,");
-    Serial.print(dlc);
-
-    if (!rtr) {
-      while (CAN.available()) {
-        Serial.print(",");
-        Serial.print(CAN.read(), HEX);
+  // Try 500 kbps if 125 didn't work
+  if (!canInitialized) {
+    Serial.println(F("Trying 500 kbps..."));
+    CAN.setClockFrequency(8E6);
+    if (CAN.begin(500E3)) {
+      Serial.println(F("SUCCESS: 8MHz @ 500kbps"));
+      canInitialized = true;
+    } else {
+      CAN.setClockFrequency(16E6);
+      if (CAN.begin(500E3)) {
+        Serial.println(F("SUCCESS: 16MHz @ 500kbps"));
+        canInitialized = true;
       }
     }
-    Serial.println();
   }
-}
 
+  if (!canInitialized) {
+    Serial.println(F("ERROR: CAN init failed!"));
+  }
 
-void loop() {
-  receiveCANPacket();
-}
-`;
+  if (!canInitialized) {
+    while (1) delay(1000);
+  }
 
-const codeSend = `
-#include <CAN.h>
-
-#define CAN_SPEED (125E3)
-#define BAUD_RATE (250000)
-
-void setup() {
-  Serial.begin(BAUD_RATE);
-  while (!Serial)
-    ;
-  Serial.println("CAN Transceiver Started!");
-  CAN.setPins(10, 2);
-  CAN.setSPIFrequency(10E6);
-  CAN.setClockFrequency(8E6);
-
-  if (!CAN.begin(CAN_SPEED)) {
-    Serial.println("Connection to CAN Bus failed!");
-    delay(1000);
+  // Enable loopback mode if configured
+  if (LOOPBACK_MODE) {
+    CAN.loopback();
+    Serial.println(F("WARNING: LOOPBACK MODE"));
   } else {
-    Serial.println("Connection to CAN Bus succeded!");
+    Serial.println(F("Normal mode - connected to real CAN bus"));
   }
 }
 
-// Function should print CAN packet in format: ID, RTR, IDE, DLC, DATA
-void receiveCANPacket() {
-  int packetSize = CAN.parsePacket();
+// Function to send CAN packet from Serial input
+void sendPacketFromSerial(String input) {
+  input.trim();
+  if (input.length() == 0) return;
 
-  if (packetSize > 0) {
-    long id = CAN.packetId();
-    bool rtr = CAN.packetRtr();
-    bool extended = CAN.packetExtended();
-    int dlc = CAN.packetDlc();
+  // Split input by commas
+  char str[input.length() + 1];
+  input.toCharArray(str, sizeof(str));
 
-    Serial.print(id, HEX);
-    Serial.print(",");
-    Serial.print(rtr ? "1," : "0,");
-    Serial.print(extended ? "1," : "0,");
-    Serial.print(dlc);
+  char* token = strtok(str, ",");
+  if (token == NULL) return;
 
-    if (!rtr) {
-      while (CAN.available()) {
-        Serial.print(",");
-        Serial.print(CAN.read(), HEX);
-      }
-    }
-    Serial.println();
-  }
-}
-
-void parseAndSendPacket(String input) {
-  // Split the input string by commas
-  String parts[10];
-  int partCount = 0;
-  int lastIndex = 0;
-
-  // Parse input into parts
-  for (int i = 0; i < input.length(); i++) {
-    if (input.charAt(i) == ',' || i == input.length() - 1) {
-      if (i == input.length() - 1) i++;
-      parts[partCount++] = input.substring(lastIndex, i);
-      lastIndex = i + 1;
-
-      if (partCount >= 10) break;
-    }
+  // Parse CAN ID
+  long id = strtol(token, NULL, 16);
+  if (id < 0x000 || id > 0x1FFFFFFF) {
+    Serial.println(F("ERROR: Invalid ID"));
+    return;
   }
 
-  // Validate input
-  if (partCount < 4) return;
+  // Parse RTR
+  token = strtok(NULL, ",");
+  if (token == NULL) return;
+  bool rtr = atoi(token) > 0;
 
-  long id = strtol(parts[0].c_str(), NULL, 16);  // Convert ID from hex
-  bool rtr = parts[1] == "1";
-  bool extended = parts[2] == "1";
-  int dlc = parts[3].toInt();
+  // Parse IDE
+  token = strtok(NULL, ",");
+  if (token == NULL) return;
+  bool extended = atoi(token) > 0;
 
-  // Begin packet with appropriate method
+  // Parse DLC
+  token = strtok(NULL, ",");
+  if (token == NULL) return;
+  int dlc = atoi(token);
+  if (dlc < 0 || dlc > 8) {
+    Serial.println(F("ERROR: Invalid DLC"));
+    return;
+  }
+
+  // Prepare to send CAN packet
+  byte dataBytes[8];  // Buffer for data
+  int dataCount = 0;
+
+  // Parse Data Bytes
+  while ((token = strtok(NULL, ",")) != NULL && dataCount < 8) {
+    dataBytes[dataCount++] = strtol(token, NULL, 16);
+  }
+
+  // Verify data count matches DLC
+  if (dataCount != dlc) {
+    Serial.println(F("ERROR: DLC mismatch"));
+    return;
+  }
+
   if (extended) {
-    if (rtr) {
-      CAN.beginExtendedPacket(id, dlc, true);
-    } else {
-      CAN.beginExtendedPacket(id, dlc);
-    }
+    CAN.beginExtendedPacket(id, dlc, rtr);
   } else {
-    if (rtr) {
-      CAN.beginPacket(id, dlc, true);
-    } else {
-      CAN.beginPacket(id, dlc);
+    CAN.beginPacket(id, dlc, rtr);
+  }
+
+  // Send data bytes if it's NOT an RTR frame
+  if (!rtr) {
+    for (int i = 0; i < dataCount; i++) {
+      CAN.write(dataBytes[i]);
     }
   }
 
-  // Write data bytes for non-RTR packets
-  if (!rtr && partCount > 4) {
-    for (int i = 4; i < partCount; i++) {
-      CAN.write(strtol(parts[i].c_str(), NULL, 16));  // Convert data bytes from hex
-    }
-  }
-
-  // End packet
-  CAN.endPacket();
-
-  // Print sent packet details
-  Serial.print("Input: ");
-  Serial.print(input);
-  Serial.println();
-  Serial.print("Sent Packet: ");
+  // Send packet
+  Serial.print(F("Sending ID=0x"));
   Serial.print(id, HEX);
-  Serial.print(",");
-  Serial.print(rtr ? "1," : "0,");
-  Serial.print(extended ? "1," : "0,");
+  Serial.print(F(" DLC="));
   Serial.print(dlc);
+  Serial.print(F("..."));
 
-  if (!rtr && partCount > 4) {
-    for (int i = 4; i < partCount; i++) {
-      Serial.print(",");
-      Serial.print(parts[i]);
+  if (!CAN.endPacket()) {
+    Serial.println(F(" FAILED!"));
+    Serial.println(F("ERROR: No ACK from bus"));
+  } else {
+    Serial.println(F(" OK!"));
+    Serial.print(F("SUCCESS: ID=0x"));
+    Serial.println(id, HEX);
+  }
+}
+
+// Function to receive CAN packets
+void receiveCANPacket() {
+  int packetSize = CAN.parsePacket();
+
+  if (packetSize) {
+    packetsReceived++;  // Increment counter
+    // Print CAN ID in hexadecimal format
+    Serial.print(CAN.packetId(), HEX);
+    Serial.print(",");
+
+    // Print RTR (0 = data frame, 1 = remote frame)
+    if (CAN.packetRtr()) {
+      Serial.print("1,");
+    } else {
+      Serial.print("0,");
+    }
+
+    // Print IDE (0 = standard ID, 1 = extended ID)
+    if (CAN.packetExtended()) {
+      Serial.print("1,");
+    } else {
+      Serial.print("0,");
+    }
+
+    // Print DLC (data length code)
+    if (CAN.packetRtr()) {
+      Serial.print(CAN.packetDlc());  // For RTR, print requested length
+      Serial.println();
+    } else {
+      Serial.print(packetSize);  // For data frames, print actual data size
+
+      // Print data bytes in hexadecimal format
+      while (CAN.available()) {
+        Serial.print(",");
+        Serial.print(CAN.read(), HEX);
+      }
+      Serial.println();
     }
   }
-  Serial.println();
 }
 
 void loop() {
-  if (Serial.available()) {
-    String input = Serial.readStringUntil('\n');
-    parseAndSendPacket(input);
-  }
-
+  // Handle incoming CAN packets
   receiveCANPacket();
 
-  // Optional: Small delay to prevent overwhelming the CAN bus
-  delay(10);
+  // Report CAN bus activity every 10 seconds
+  unsigned long now = millis();
+  if (now - lastActivityReport > 10000) {
+    Serial.print(F("INFO: RX packets="));
+    Serial.println(packetsReceived);
+    lastActivityReport = now;
+  }
+
+  // Handle Serial input for sending CAN packets
+  if (Serial.available()) {
+    String input = Serial.readStringUntil('\\n');
+    sendPacketFromSerial(input);
+  }
 }
 `;
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .code-block {
-  border-radius: 5px;
-  overflow-x: auto;
   border-radius: 10px;
+  overflow-x: auto;
   border: 1px solid var(--bg-color-light);
 }
+
 pre {
   margin: 0;
   background-color: var(--bg-color-medium);
+}
+
+.info-note {
+  padding: 15px;
+  background-color: rgba(0, 220, 130, 0.1);
+  border-left: 3px solid var(--color-primary);
+  border-radius: 5px;
+  margin: 15px 0;
+  color: var(--text-color);
+
+  strong {
+    color: var(--color-primary);
+  }
 }
 </style>

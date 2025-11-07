@@ -1,7 +1,6 @@
 <template>
   <div class="can-decoder">
     <h2>CAN Bus Data Table</h2>
-    <SampleDataButton />
     <div class="excluded">
       <h3>Excluded IDs:</h3>
       <p class="excluded-list" v-if="excludedIds.length">
