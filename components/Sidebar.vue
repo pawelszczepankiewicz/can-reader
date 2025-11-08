@@ -59,7 +59,8 @@ const isWrapped = ref(true);
 const isConnected = useState('isConnected');
 
 const menuItems = [
-  { path: '/', label: 'CAN Decoder', icon: 'mdi:cable-data' },
+  { path: '/', label: 'Hardware Setup', icon: 'mage:chip' },
+  { path: '/can', label: 'CAN Decoder', icon: 'mdi:cable-data' },
   { path: '/cansend', label: 'OBD Diagnostics', icon: 'lineicons:upload-1' },
   { path: '/bruteforce', label: 'ID Brute Force', icon: 'mdi:radar' },
   {
@@ -68,7 +69,6 @@ const menuItems = [
     icon: 'hugeicons:ai-browser',
   },
   { path: '/how', label: 'How it works', icon: 'stash:question' },
-  { path: '/hardware', label: 'Hardware', icon: 'mage:chip' },
   { path: '/code', label: 'Arduino code', icon: 'ant-design:code-outlined' },
   { path: '/dbc', label: 'DBC Parser', icon: 'tabler:eye-code' },
 ];

@@ -218,6 +218,8 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
+@import '@/assets/css/_mixins.scss';
+
 .output-window {
   position: fixed;
   background: var(--bg-color);
@@ -228,6 +230,11 @@ onUnmounted(() => {
   flex-direction: column;
   overflow: hidden;
   transition: box-shadow 0.2s;
+
+  // Hide on mobile (less than 768px)
+  @include for-mobile {
+    display: none;
+  }
 
   &:hover {
     box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);

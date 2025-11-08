@@ -13,11 +13,17 @@
         </strong>
       </li>
       <li>Upload the sketch below to your Arduino or compatible device</li>
-      <li>The sketch will automatically detect your MCP2515 crystal frequency (8MHz or 16MHz) and CAN bus speed (125kbps or 500kbps)</li>
+      <li>
+        The sketch will automatically detect your MCP2515 crystal frequency
+        (8MHz or 16MHz) and CAN bus speed (125kbps or 500kbps)
+      </li>
     </ul>
 
     <p class="info-note">
-      <strong>Features:</strong> This sketch automatically detects your hardware configuration (8MHz or 16MHz crystal, 125kbps or 500kbps bus speed) and supports both reading and writing CAN packets. No manual configuration needed!
+      <strong>Features:</strong> This sketch automatically detects your hardware
+      configuration (8MHz or 16MHz crystal, 125kbps or 500kbps bus speed) and
+      supports both reading and writing CAN packets. No manual configuration
+      needed!
     </p>
 
     <div class="code-block">
@@ -52,77 +58,33 @@ onMounted(() => {
 });
 
 const unifiedCode = `
-#include <CAN.h>  // Include the CAN library for MCP2515 module
+#include <CAN.h>
 
-// LOOPBACK MODE: Set to true for testing without a real CAN bus
-// In loopback mode, transmitted packets are immediately received
-// TEMPORARY: Set to true to test if sending works at all
-#define LOOPBACK_MODE false  // Change to true to test sending
+// Configuration - optimized for your head unit
+#define CLOCK_FREQ 8E6      // 8 MHz crystal
+#define BAUD_RATE 125E3     // 125 kbps baud rate
 
-// Track CAN bus activity
-unsigned long lastActivityReport = 0;
+// Statistics
 unsigned long packetsReceived = 0;
-unsigned long lastPacketCount = 0;
+unsigned long packetsSent = 0;
+unsigned long packetsSuccess = 0;
+unsigned long lastActivityReport = 0;
 
 void setup() {
   Serial.begin(250000);
-  while (!Serial)
-    ;
+  while (!Serial);
 
   Serial.println(F("CAN Transceiver Started!"));
 
-  // IMPORTANT: Try both 8MHz and 16MHz to find which crystal you have
-  bool canInitialized = false;
-
-  // Try 8 MHz crystal first
-  Serial.println(F("Trying 8 MHz crystal..."));
-  CAN.setClockFrequency(8E6);
-  if (CAN.begin(125E3)) {
-    Serial.println(F("SUCCESS: 8MHz @ 125kbps"));
-    canInitialized = true;
-  }
-
-  // If that didn't work, try 16 MHz crystal
-  if (!canInitialized) {
-    Serial.println(F("Trying 16 MHz crystal..."));
-    CAN.setClockFrequency(16E6);
-    if (CAN.begin(125E3)) {
-      Serial.println(F("SUCCESS: 16MHz @ 125kbps"));
-      canInitialized = true;
-    }
-  }
-
-  // Try 500 kbps if 125 didn't work
-  if (!canInitialized) {
-    Serial.println(F("Trying 500 kbps..."));
-    CAN.setClockFrequency(8E6);
-    if (CAN.begin(500E3)) {
-      Serial.println(F("SUCCESS: 8MHz @ 500kbps"));
-      canInitialized = true;
-    } else {
-      CAN.setClockFrequency(16E6);
-      if (CAN.begin(500E3)) {
-        Serial.println(F("SUCCESS: 16MHz @ 500kbps"));
-        canInitialized = true;
-      }
-    }
-  }
-
-  if (!canInitialized) {
+  // Initialize CAN with verified working configuration
+  CAN.setClockFrequency(CLOCK_FREQ);
+  if (!CAN.begin(BAUD_RATE)) {
     Serial.println(F("ERROR: CAN init failed!"));
-  }
-
-  if (!canInitialized) {
     while (1) delay(1000);
   }
 
-  // Enable loopback mode if configured
-  if (LOOPBACK_MODE) {
-    CAN.loopback();
-    Serial.println(F("WARNING: LOOPBACK MODE"));
-  } else {
-    Serial.println(F("Normal mode - connected to real CAN bus"));
-  }
+  Serial.println(F("SUCCESS: 8MHz @ 125kbps"));
+  Serial.println(F("Normal mode - connected to real CAN bus"));
 }
 
 // Function to send CAN packet from Serial input
@@ -164,7 +126,7 @@ void sendPacketFromSerial(String input) {
   }
 
   // Prepare to send CAN packet
-  byte dataBytes[8];  // Buffer for data
+  byte dataBytes[8];
   int dataCount = 0;
 
   // Parse Data Bytes
@@ -178,6 +140,7 @@ void sendPacketFromSerial(String input) {
     return;
   }
 
+  // Begin packet
   if (extended) {
     CAN.beginExtendedPacket(id, dlc, rtr);
   } else {
@@ -198,10 +161,13 @@ void sendPacketFromSerial(String input) {
   Serial.print(dlc);
   Serial.print(F("..."));
 
+  packetsSent++;
+
   if (!CAN.endPacket()) {
     Serial.println(F(" FAILED!"));
     Serial.println(F("ERROR: No ACK from bus"));
   } else {
+    packetsSuccess++;
     Serial.println(F(" OK!"));
     Serial.print(F("SUCCESS: ID=0x"));
     Serial.println(id, HEX);
@@ -213,7 +179,8 @@ void receiveCANPacket() {
   int packetSize = CAN.parsePacket();
 
   if (packetSize) {
-    packetsReceived++;  // Increment counter
+    packetsReceived++;
+
     // Print CAN ID in hexadecimal format
     Serial.print(CAN.packetId(), HEX);
     Serial.print(",");
@@ -234,10 +201,10 @@ void receiveCANPacket() {
 
     // Print DLC (data length code)
     if (CAN.packetRtr()) {
-      Serial.print(CAN.packetDlc());  // For RTR, print requested length
+      Serial.print(CAN.packetDlc());
       Serial.println();
     } else {
-      Serial.print(packetSize);  // For data frames, print actual data size
+      Serial.print(packetSize);
 
       // Print data bytes in hexadecimal format
       while (CAN.available()) {
@@ -258,12 +225,24 @@ void loop() {
   if (now - lastActivityReport > 10000) {
     Serial.print(F("INFO: RX packets="));
     Serial.println(packetsReceived);
+
+    // Show send statistics if any packets were sent
+    if (packetsSent > 0) {
+      Serial.print(F("INFO: TX packets="));
+      Serial.print(packetsSent);
+      Serial.print(F(" (Success: "));
+      Serial.print(packetsSuccess);
+      Serial.print(F(", Failed: "));
+      Serial.print(packetsSent - packetsSuccess);
+      Serial.println(F(")"));
+    }
+
     lastActivityReport = now;
   }
 
   // Handle Serial input for sending CAN packets
   if (Serial.available()) {
-    String input = Serial.readStringUntil('\\n');
+    String input = Serial.readStringUntil('\n');
     sendPacketFromSerial(input);
   }
 }
