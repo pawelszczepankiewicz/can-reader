@@ -18,7 +18,6 @@
                   <PortConnectionStatus />
                   <AvailablePorts />
                 </div>
-                <OutputBox v-if="!isMobile" />
               </div>
             </div>
           </div>
@@ -71,7 +70,7 @@ onMounted(() => {
   background-color: var(--bg-color-medium);
   border: 1px solid var(--bg-color-light);
   border-radius: 10px;
-  max-width: 900px;
+  max-width: 500px;
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
@@ -116,11 +115,8 @@ onMounted(() => {
 
 .serial-connection {
   display: flex;
-  gap: 30px;
-
-  @include for-mobile {
-    flex-direction: column;
-  }
+  flex-direction: column;
+  gap: 15px;
 }
 
 .connection-controls {

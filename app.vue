@@ -6,6 +6,7 @@
     />
     <SerialConnectionModal />
     <Toast />
+    <OutputBox />
     <Header />
     <div class="main-layout">
       <Sidebar />
