@@ -1,5 +1,19 @@
 export default function validateCanString(rawCanString: string, silent: boolean = false) {
   try {
+    const trimmed = rawCanString.trim();
+
+    // Ignore empty lines
+    if (trimmed.length === 0) {
+      return false;
+    }
+
+    // Ignore debug output lines from Arduino
+    // Check if it looks like a valid CAN packet (starts with hex digits)
+    if (!trimmed.match(/^[0-9A-Fa-f]+,/)) {
+      // Not a CAN packet - ignore
+      return false;
+    }
+
     const parts = rawCanString.split(',');
 
     // Ensure minimum required parts

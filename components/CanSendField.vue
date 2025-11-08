@@ -6,7 +6,7 @@
         id="can-id"
         v-model="id"
         type="text"
-        placeholder="2DA"
+        placeholder="81"
         class="input-small"
       />
     </div>
@@ -35,7 +35,7 @@
         type="number"
         min="0"
         max="8"
-        placeholder="5"
+        placeholder="8"
         class="input-small"
       />
     </div>
@@ -46,7 +46,7 @@
         id="can-data"
         v-model="dataBytes"
         type="text"
-        placeholder="3E 2A 02 20 00"
+        placeholder="08 00 00 00 00 00 00 00"
         class="input-large"
       />
     </div>
@@ -126,12 +126,12 @@ const isConnected = useState('isConnected');
 const { port } = useSerialWorker();
 const { showToast } = useToast();
 
-// Individual field values
-const id = ref('2D3'); // ID that showed successful send during testing
+// Default values
+const id = ref('81');
 const rtr = ref('0');
 const ide = ref('0');
-const dlc = ref(4);
-const dataBytes = ref('00 00 00 00');
+const dlc = ref(8);
+const dataBytes = ref('08 00 00 00 00 00 00 00');
 
 // Packet sequence for multi-packet sending
 const packetSequence = ref<string[]>([]);
