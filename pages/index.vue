@@ -11,10 +11,17 @@
       <li><strong>USB cable</strong> to connect Arduino to computer</li>
     </ul>
 
-    <img class="arduino-img" src="assets/img/ArduinoUno.svg" alt="Arduino Uno with MCP2515" />
+    <img
+      class="arduino-img"
+      src="assets/img/ArduinoUno.svg"
+      alt="Arduino Uno with MCP2515"
+    />
 
     <h2>Step 1: Connect Arduino to MCP2515 Module</h2>
-    <p>Wire the MCP2515 CAN Bus module to your Arduino Uno using the SPI interface:</p>
+    <p>
+      Wire the MCP2515 CAN Bus module to your Arduino Uno using the SPI
+      interface:
+    </p>
     <table class="wiring-table">
       <thead>
         <tr>
@@ -64,9 +71,18 @@
 
     <h2>Step 2: Upload Arduino Sketch</h2>
     <ol>
-      <li>Download the Arduino sketch from the <code>/data</code> folder in this repository</li>
-      <li>Install the <strong>CAN</strong> library by Sandeep Mistry (via Arduino Library Manager)</li>
-      <li>Open <code>arduino-final.ino</code> in Arduino IDE</li>
+      <li>
+        Copy the Arduino sketch from the
+        <router-link to="/code"> Arduino code </router-link>tab
+      </li>
+      <li>
+        Install the <strong>CAN</strong> library by
+        <a href="https://github.com/sandeepmistry/arduino-CAN"
+          >Sandeep Mistry</a
+        >
+        (via Arduino Library Manager)
+      </li>
+      <li>Paste the code into Arduino IDE</li>
       <li>Connect your Arduino Uno via USB</li>
       <li>Select <strong>Board: Arduino Uno</strong> and the correct port</li>
       <li>Click <strong>Upload</strong></li>
@@ -74,7 +90,10 @@
     </ol>
 
     <h2>Step 3: Connect MCP2515 to Vehicle CAN Bus</h2>
-    <p><strong>Warning:</strong> Always verify your vehicle's OBD-II pinout before connecting. Incorrect wiring can damage your vehicle's electronics.</p>
+    <p>
+      <strong>Warning:</strong> Always verify your vehicle's OBD-II pinout
+      before connecting. Incorrect wiring can damage your vehicle's electronics.
+    </p>
 
     <h3>Standard OBD-II CAN Bus Pinout:</h3>
     <table class="wiring-table">
@@ -111,18 +130,30 @@
     </table>
 
     <p class="note">
-      <strong>Note:</strong> Most modern vehicles (2008+) use high-speed CAN on pins 6 and 14.
-      Some vehicles may use different pins or have multiple CAN buses. Consult your vehicle's
-      service manual or check online resources for your specific make and model.
+      <strong>Note:</strong> Most modern vehicles (2008+) use high-speed CAN on
+      pins 6 and 14. Some vehicles may use different pins or have multiple CAN
+      buses. Consult your vehicle's service manual or check online resources for
+      your specific make and model.
     </p>
 
     <h2>Step 4: Configure MCP2515 Settings</h2>
-    <p>The Arduino sketch supports both 8 MHz and 16 MHz crystal configurations:</p>
+    <p>
+      The Arduino sketch supports both 8 MHz and 16 MHz crystal configurations:
+    </p>
     <ul>
-      <li><strong>8 MHz crystal:</strong> Use <code>125 kbps</code> or <code>500 kbps</code> baud rate</li>
-      <li><strong>16 MHz crystal:</strong> Use <code>125 kbps</code> or <code>500 kbps</code> baud rate</li>
+      <li>
+        <strong>8 MHz crystal:</strong> Use <code>125 kbps</code> or
+        <code>500 kbps</code> baud rate
+      </li>
+      <li>
+        <strong>16 MHz crystal:</strong> Use <code>125 kbps</code> or
+        <code>500 kbps</code> baud rate
+      </li>
     </ul>
-    <p>The default configuration in <code>arduino-final.ino</code> is optimized for <strong>8 MHz @ 125 kbps</strong>.</p>
+    <p>
+      The default configuration in <code>Arduino code</code> is optimized for
+      <strong>8 MHz @ 125 kbps</strong>.
+    </p>
 
     <h2>Step 5: Test Connection</h2>
     <ol>
@@ -148,7 +179,9 @@
       <h3>"No ACK from bus" errors when sending</h3>
       <ul>
         <li>Normal for isolated devices (head units on desk)</li>
-        <li>Vehicle needs to be in specific state to accept certain messages</li>
+        <li>
+          Vehicle needs to be in specific state to accept certain messages
+        </li>
         <li>Try sending messages while CAN bus is active with traffic</li>
         <li>Some CAN IDs are read-only and won't accept messages</li>
       </ul>
@@ -157,14 +190,18 @@
       <ul>
         <li>Install CH340 or FTDI drivers (depending on your Arduino clone)</li>
         <li>Try different USB cable (some are power-only)</li>
-        <li>Check Device Manager (Windows) or <code>ls /dev/tty*</code> (Mac/Linux)</li>
+        <li>
+          Check Device Manager (Windows) or
+          <code>ls /dev/tty*</code> (Mac/Linux)
+        </li>
       </ul>
     </div>
 
     <p class="warning">
-      <strong>Safety Warning:</strong> This tool is for educational and diagnostic purposes only.
-      Do not send arbitrary CAN messages while driving. Improper use can interfere with vehicle
-      safety systems. Always test in a safe, stationary environment.
+      <strong>Safety Warning:</strong> This tool is for educational and
+      diagnostic purposes only. Do not send arbitrary CAN messages while
+      driving. Improper use can interfere with vehicle safety systems. Always
+      test in a safe, stationary environment.
     </p>
   </section>
 </template>
