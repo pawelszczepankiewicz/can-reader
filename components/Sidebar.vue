@@ -4,7 +4,10 @@
       <li @click="openSerialModal" class="serial-connection-item">
         <Icon class="icon" name="mdi:cable-data" size="2em" />
         <span class="label" :class="{ collapsed }">Serial Connection</span>
-        <span class="status-indicator" :class="{ connected: isConnected }"></span>
+        <span
+          class="status-indicator"
+          :class="{ connected: isConnected }"
+        ></span>
       </li>
       <li
         v-if="isWrapped"
@@ -52,7 +55,6 @@
 </template>
 
 <script setup>
-
 const collapsed = ref(false);
 const isMobile = useIsMobile();
 const isWrapped = ref(true);
@@ -208,6 +210,7 @@ const openSerialModal = () => {
 .email-button {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   margin: 10px;
   padding: 10px;

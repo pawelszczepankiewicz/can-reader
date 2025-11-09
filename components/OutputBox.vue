@@ -218,7 +218,7 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
-@import '@/assets/css/_mixins.scss';
+@use '@/assets/css/_mixins.scss' as *;
 
 .output-window {
   position: fixed;

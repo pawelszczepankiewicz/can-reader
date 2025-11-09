@@ -222,7 +222,7 @@ useSeoMeta({
 </script>
 
 <style lang="scss" scoped>
-@import '@/assets/css/_mixins.scss';
+@use '@/assets/css/_mixins.scss' as *;
 
 .main {
   max-width: 1200px;
