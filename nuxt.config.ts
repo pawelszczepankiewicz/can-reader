@@ -43,13 +43,14 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      apiKey: 'AIzaSyCKVeXNzf9XtcjgdCLiH-tQ0_aTsgTQi-E',
-      authDomain: 'can-dbc-decoder.firebaseapp.com',
-      projectId: 'can-dbc-decoder',
-      storageBucket: 'can-dbc-decoder.firebasestorage.app',
-      messagingSenderId: '174424656882',
-      appId: '1:174424656882:web:adb2a885ddde1978ee796b',
-      measurementId: 'G-RGX1WM5FSK',
+      // Values come from .env (see .env.example)
+      apiKey: process.env.NUXT_PUBLIC_API_KEY || '',
+      authDomain: process.env.NUXT_PUBLIC_AUTH_DOMAIN || '',
+      projectId: process.env.NUXT_PUBLIC_PROJECT_ID || '',
+      storageBucket: process.env.NUXT_PUBLIC_STORAGE_BUCKET || '',
+      messagingSenderId: process.env.NUXT_PUBLIC_MESSAGING_SENDER_ID || '',
+      appId: process.env.NUXT_PUBLIC_APP_ID || '',
+      measurementId: process.env.NUXT_PUBLIC_MEASUREMENT_ID || '',
     },
   },
 
